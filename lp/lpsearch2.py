@@ -22,6 +22,17 @@ def turn_options(f0):
     for n in range(1, 5): out.append((f"SpinInPlace x{n}", (f0 - 0x1E0 * n) & 0xFFFF))
     return out
 BOXX, BOXZ = (-1442.0, -1432.0), (355.0, 392.0)
+import json, glob, numpy as np
+WIN = {}
+for fn in glob.glob(SP + "/lpwindows_*.jsonl"):
+    for l in open(fn):
+        r = json.loads(l)
+        if r["rows"]: WIN[(r.get("finish", "tap"), r["bin"] >> 4, r["e"])] = np.array(r["rows"])
+def in_window(fin, f, e, x, z, tol=0.01):
+    rows = WIN.get((fin, f >> 4, e))
+    if rows is None: return False
+    if not (rows[0, 0] - 0.03 <= z <= rows[-1, 0] + 0.03): return False
+    return np.interp(z, rows[:, 0], rows[:, 1]) - tol <= x <= np.interp(z, rows[:, 0], rows[:, 2]) + tol
 g = G(ROM); g.load(LP); g.run([(2, 0, 0, 0)])
 pid = os.getpid(); base = f"/dev/shm/_l2b{pid}.m64"; g.save(base); tmp = f"/dev/shm/_l2_{pid}"
 out = open(SP + f"/lpsearch2_{part}.txt", "a")
@@ -46,16 +57,17 @@ def check_after_shield(label):
         for oname, f in turn_options(fb):
             if not (0x0230 <= f <= 0x0450): continue
             if tap and oname: pass          # tap + ESS/spin = 2 steps, still allowed
-            for e in (0, 1, 2):
-                sx, sz = strip(f, e)
-                if abs(x - sx) < 0.3 and abs(z - sz) < 1.5:
+            for fin, e in [(fi, e) for fi in ("tap", "holdz") for e in (0, 1, 2)] if WIN else [("tap", e) for e in (0, 1, 2)]:
+                if WIN: hit = in_window(fin, f, e, x, z)
+                else: sx, sz = strip(f, e); hit = abs(x - sx) < 0.3 and abs(z - sz) < 1.5
+                if hit:
                     ncand[0] += 1
                     g.load(tmp + "_sh.m64")
                     if tap: do(g, f"Tap {tap}")
                     if oname: do(g, oname)
-                    if final(g, e):
+                    if (final_z if fin == "holdz" else final)(g, e):
                         turn = " + ".join(s for s in (tname, oname) if s) or "no turn"
-                        msg = f"CLIP {label} | shield | {turn} | tap target | Up {4 + e} + A  (rest {x:.4f},{z:.4f} facing {f:04X})"
+                        msg = f"CLIP {label} | shield | {turn} | {'hold Z' if fin == 'holdz' else 'tap target'} | Up {4 + e} + A  (rest {x:.4f},{z:.4f} facing {f:04X})"
                         print(msg, flush=True); out.write(msg + "\n"); out.flush()
 tasks = [(p, d1) for p in PREFIXES for d1 in NOTCH]
 for p, d1 in tasks[part::nparts]:
