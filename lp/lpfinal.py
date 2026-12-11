@@ -22,3 +22,9 @@ if __name__ == "__main__":
         place(g, x0, z0, f); x, y, z, ff = g.pos()
         tr = []; ok = final(g, 0, tr)
         print(f"P0 facing {f:04X}: placed ({x:.4f},{y:.2f},{z:.4f}) {ff:04X} -> {'CLIP' if ok else 'no'}", [(round(s[0],3), round(s[2],3), f"{s[5]:04X}") for s in tr[2:7]])
+
+def final_z(g, e=0, trace=None):
+    """'hold Z' finish: press Z and keep holding it, hold Up (4+e) frames, then A (Z still held)."""
+    tr = [] if trace is None else trace
+    g.run([(6, Z, 0, 0), (4 + e, Z, 0, 80), (25, Z | A, 0, 80)], tr)
+    return any(s[0] < -1438 and s[2] > 430 for s in tr)
