@@ -106,4 +106,4 @@ ROM with the user's kz states (see `emu/`).
 From the savestate entry (-1471.215, 378.778, facing B059, cam B06E), no timed holds:
 ESS Lx7 | Backflip | ScootL1 | ESS Lx8 | ScootR1 | Tap UL | SpinInPlace x4 | ESS Rx7 (facing 0271)
 | tap target, settle | Up 5 frames then A (holding Up). Rest (-1436.0475, 371.8007); ~0.0014 inside the sliver edge.
-Only Up 5 clips; hold-Z finish does not. Depends on entering with facing B059 (no snap). Replay: `lp/replay_hit.py`.
+Only Up 5 clips; hold-Z finish does not. Depends on entering with facing B059 (no snap); user confirmed the entry is always identical. Footage: videos/laundry_runfree_setup.mp4. Replay: `lp/replay_hit.py`.
