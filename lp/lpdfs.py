@@ -1,6 +1,6 @@
 """Laundry pool: emulator DFS over human-friendly steps (no frame-counted runs).
 usage: lpdfs.py part nparts depth"""
-import sys, os; sys.path.insert(0, ".")
+import sys, os, json; sys.path.insert(0, ".")
 from lpfinal import *
 part, nparts, DEPTH = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
 H8 = dict(U=(0, 80), UL=(-69, 69), L=(-80, 0), DL=(-69, -69), D=(0, -80), DR=(69, -69), R=(80, 0), UR=(69, 69))
@@ -42,10 +42,14 @@ def try_final(path, d):
             if final(g, e):
                 msg = "CLIP " + " | ".join(path + extra) + f" | tap target | Up {4 + e} + A   (rest {x:.4f},{z:.4f} facing {f:04X})"
                 print(msg, flush=True); out.write(msg + "\n"); out.flush(); hits[0] += 1
+STORE = os.environ.get("STORE")
+db = open(SP + f"/lpstates_{part}.jsonl", "a") if STORE else None
 def dfs(path, d, prev):
     g.save(stk[d])
     x, y, z, f = g.pos()
-    if inbox(x, z): try_final(path, d); g.load(stk[d])
+    if STORE:
+        db.write(json.dumps(dict(path=path, x=x, z=z, f=f, cam=g.cam())) + "\n"); db.flush()
+    elif inbox(x, z): try_final(path, d); g.load(stk[d])
     if d == DEPTH: return
     for a in STEPS:
         if not allowed(prev, a): continue
