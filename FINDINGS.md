@@ -100,3 +100,10 @@ ROM with the user's kz states (see `emu/`).
   diagonals, prefixes SnapR+T / T / none / SnapL+T / SnapD+T: **0 clips**.
 - Conclusion: coarse moves can't hit a 0.03-wide sliver; the fine positioning in the current setup
   (run L → run R → shield) is doing work none of the modeled cheap moves can replace.
+
+## Laundry Pool: first run-free clip (emulated beam search, Dec 11)
+
+From the savestate entry (-1471.215, 378.778, facing B059, cam B06E), no timed holds:
+ESS Lx7 | Backflip | ScootL1 | ESS Lx8 | ScootR1 | Tap UL | SpinInPlace x4 | ESS Rx7 (facing 0271)
+| tap target, settle | Up 5 frames then A (holding Up). Rest (-1436.0475, 371.8007); ~0.0014 inside the sliver edge.
+Only Up 5 clips; hold-Z finish does not. Depends on entering with facing B059 (no snap). Replay: `lp/replay_hit.py`.
