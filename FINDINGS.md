@@ -85,3 +85,18 @@ ROM with the user's kz states (see `emu/`).
   {ESS ±1..8, tap ×8, spin in place, sidehops, scoot, backflip, targeted spins U/L/R, earliest
   sideways scoots, wall pins ×8} (~15k distinct states), each state near the clip line tried with
   ≤ 2 extra turns + finish (Up 4–6 frames): no clip.
+
+## Laundry Pool: exact clip windows + backward search (Dec 11)
+
+- Exact clip windows mapped in the emulator for facing groups 0x230–0x450 (16 angles each share one sliver),
+  Up held 4/5/6 frames (e=0/1/2), for both finishes:
+  - tap-target finish: `lp/data/windows_tap.jsonl` (matches the "position range" sheet; e=2 never clips)
+  - hold-Z finish: `lp/data/windows_holdz.jsonl` (matches the "0x0400 (hold z)" sheet; ~0.17 east; 100/105 bins clip incl. e=2)
+  - Rows are `[z, x_left, x_right]`; slivers are only ~0.03–0.05 wide in x.
+- Backward search (`lpmatch.py`): all 14.6k states reachable in ≤3 counter-style steps (incl. wall pins),
+  × optional turn × one move (sidehop/scoot/backflip/Z-spin) × optional turn, against both finishes: **0 candidates**.
+  Nearest reachable state is ~5 units from the clip point.
+- Runs + shield + one cheap turn (`lpsearch2.py`) re-run against the exact windows, all 8 directions incl.
+  diagonals, prefixes SnapR+T / T / none / SnapL+T / SnapD+T: **0 clips**.
+- Conclusion: coarse moves can't hit a 0.03-wide sliver; the fine positioning in the current setup
+  (run L → run R → shield) is doing work none of the modeled cheap moves can replace.
