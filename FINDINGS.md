@@ -107,3 +107,11 @@ From the savestate entry (-1471.215, 378.778, facing B059, cam B06E), no timed h
 ESS Lx7 | Backflip | ScootL1 | ESS Lx8 | ScootR1 | Tap UL | SpinInPlace x4 | ESS Rx7 (facing 0271)
 | tap target, settle | Up 5 frames then A (holding Up). Rest (-1436.0475, 371.8007); ~0.0014 inside the sliver edge.
 Only Up 5 clips; hold-Z finish does not. Depends on entering with facing B059 (no snap); user confirmed the entry is always identical. Footage: videos/laundry_runfree_setup.mp4. Replay: `lp/replay_hit.py`.
+
+### Cheaper run-free setup (12 ESS taps), robust to waits between steps
+ESS Lx6 | Backflip | ScootFwd | ESS Lx1 | ScootFwd | Tap U | Tap L | ESS Lx1 | SpinInPlace x4 | ESS Rx4
+| tap target, settle | Up 5 + A. Rest (-1437.3087, 371.9004) facing 0355. Clips with 0/5/15/30/60-frame
+waits between every step and 20/20 random waits (0–40). Footage: videos/laundry_runfree_12ess.mp4.
+Also found (22 ESS, hold-Z finish): Tap DL | ESS Rx6 | Backflip | ESS Lx8 | ScootFwd | Tap R | Tap DL |
+SpinInPlace x2 | ESS Rx8 | hold Z, Up 6 + A.
+Next: lpbeam2.py adds ESS snaps (cheap) and an ESS-tap budget.

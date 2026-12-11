@@ -6,10 +6,15 @@ sys.path.insert(0, ".")
 from lpsteps import *
 from PIL import Image, ImageDraw, ImageFont
 out, title = sys.argv[1], sys.argv[2]
+UPN = int(sys.argv[4]) if len(sys.argv) > 4 else 5; HOLDZ = len(sys.argv) > 5 and sys.argv[5] == "holdz"
 STEPS = [("ESS left x7", "ESS Lx7"), ("Backflip", "Backflip"), ("Shield scoot left", "ScootL1"),
          ("ESS left x8", "ESS Lx8"), ("Shield scoot right", "ScootR1"), ("Shield turn up-left (tap)", "Tap UL"),
          ("Spin in place x4", "SpinInPlace x4"), ("ESS right x7", "ESS Rx7"),
          ("Tap Z, let camera settle", "FIN1"), ("Hold Up 5 frames, then A", "FIN2")]
+if len(sys.argv) > 3:   # "Label=step;Label=step;..."
+    STEPS = [tuple(p.split("=", 1)) for p in sys.argv[3].split(";")]
+    STEPS += [("Hold Z (keep holding)", "FINZ1"), (f"Hold Up {UPN} frames, then A", "FINZ2")] if HOLDZ else \
+             [("Tap Z, let camera settle", "FIN1"), (f"Hold Up {UPN} frames, then A", "FIN2")]
 g = G(ROM)
 fw = C.c_int.in_dll(g.gfx, "harness_w"); fh = C.c_int.in_dll(g.gfx, "harness_h")
 buf = (C.c_ubyte * (1024 * 1024 * 4)).in_dll(g.gfx, "harness_frame")
@@ -60,7 +65,9 @@ g.load(LP); g.run([(20, 0, 0, 0)])
 for i, (lab, a) in enumerate(STEPS):
     cur[0] = i
     if a == "FIN1": g.run([(1, Z, 0, 0), (1, 0, 0, 0)]); g.target_untarget_snap()
-    elif a == "FIN2": g.run([(5, 0, 0, 80), (25, A, 0, 80), (40, 0, 0, 80)])
+    elif a == "FIN2": g.run([(UPN, 0, 0, 80), (25, A, 0, 80), (40, 0, 0, 80)])
+    elif a == "FINZ1": g.run([(6, Z, 0, 0)])
+    elif a == "FINZ2": g.run([(UPN, Z, 0, 80), (25, Z | A, 0, 80), (40, 0, 0, 80)])
     else: step(g, a); g.run([(6, 0, 0, 0)])
 proc.stdin.close(); proc.wait()
 print(out, n[0], "frames,", "CLIP" if clip[0] else "NO CLIP")

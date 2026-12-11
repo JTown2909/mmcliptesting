@@ -8,7 +8,7 @@ def step(g, a):
         sx, sy = H8[a[4:]]
         g.target_untarget_snap(); g.run([(6, Z, 0, 0), (150, Z, sx, sy), (10, Z, 0, 0), (10, 0, 0, 0)])
     elif a.startswith("Snap"):     # ESS snap: hold the ESS tilt until Link stops turning
-        sx, sy = dict(SnapR=(20, 0), SnapL=(-20, 0), SnapD=(0, -20))[a]
+        sx, sy = dict(SnapR=(20, 0), SnapL=(-20, 0), SnapD=(0, -20), SnapU=(0, 20))[a]
         g.run([(30, 0, sx, sy), (2, 0, 0, 0)])
     elif a == "T": g.run([(8, Z, 0, 0)])
     elif a.startswith("Run "):     # one timed hold of a full direction: "Run UL 12"
@@ -40,3 +40,13 @@ def score(x, z, f):
             dd = sliver_dist(rows, x, z)
             if dd < best[0]: best = (dd, name, fin, e)
     return best
+
+import re as _re
+def ess_taps(path):
+    """counted (specific) ESS taps in a path; snaps are free"""
+    return sum(int(k) for p in path for k in _re.findall(r"ESS [LR]x(\d+)", p))
+ALLW = list(W.items())
+def pos_dist(x, z):
+    """distance to the nearest sliver of any facing bin"""
+    if not (-1500 < x < -1380 and 300 < z < 460): return 1e9
+    return min(sliver_dist(rows, x, z) for _, rows in ALLW)
