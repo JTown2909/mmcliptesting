@@ -43,8 +43,8 @@ def score(x, z, f):
 
 import re as _re
 def ess_taps(path):
-    """counted (specific) ESS taps in a path; snaps are free"""
-    return sum(int(k) for p in path for k in _re.findall(r"ESS [LR]x(\d+)", p))
+    """number of steps that need a specific (non-snap) ESS turn; the tap count within a step doesn't matter"""
+    return sum(len(_re.findall(r"ESS [LR]x\d+", p)) for p in path)
 ALLW = list(W.items())
 def pos_dist(x, z):
     """distance to the nearest sliver of any facing bin"""
