@@ -40,7 +40,7 @@ def check_after_shield(label):
     x, y, z, f0 = g.pos()
     # tap-turn variants need emulation of the tap; plain ESS/spin variants are arithmetic
     bases = [("", f0, None)]
-    for t in ("U", "L", "D", "R"):
+    for t in ("U", "L", "D", "R", "UL", "UR", "DL", "DR"):   # full diagonals allowed for shield turns
         g.load(tmp + "_sh.m64"); do(g, f"Tap {t}"); _, _, _, ft = g.pos(); bases.append((f"Tap {t}", ft, t))
     for tname, fb, tap in bases:
         for oname, f in turn_options(fb):
