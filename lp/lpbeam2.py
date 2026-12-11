@@ -14,9 +14,9 @@ tried = set(); hits = [0]
 def check(path):
     """Link is near a sliver: try [snap] + arithmetic final turn so the facing lands in a window, emulate the finish."""
     g.save(cs)
-    for sn in [""] + SNAPS:
+    for sn in [""] + SNAPS + [f"Tap {d}" for d in H8] + [f"{a} + Tap {d}" for a in SNAPS for d in H8]:
         g.load(cs)
-        if sn: step(g, sn)
+        for part_ in [p.strip() for p in sn.split(" + ") if p.strip()]: step(g, part_)
         x, y, z, f = g.pos(); g.save(ts)
         for name, d in FINAL_TURNS:
             if ess_taps(path + [name]) > ESSMAX: continue
