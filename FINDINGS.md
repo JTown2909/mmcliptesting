@@ -172,3 +172,8 @@ Position E 3-turn search done: 5 finishes, all worse than the 6-step setup (one 
 Run-free position H (ESS Rx2 | Tap D | SidehopL | ScootFwd): no finish with 1-3 turns.
 New position J (no specific ESS): SpinInPlace x1 | ScootL1 | hold UL 3 + shield | Backflip -> (-1436.1425, 362.9839)
 facing CE7D, holdz 0x230 e=2. No 1-2 turn finish; 3-turn search running.
+Position J finishes found right after the Backflip (e.g. SnapU | ESS Rx6 | Tap DL, hold Z Up 6) are timing-fragile:
+the camera is still swinging after the Backflip, so waiting before the next step changes the facing (3/20 random
+waits clip; UL 2/4 frames fail). With the camera settled first (wait after Backflip): no finish with 1-3 turns.
+New ESS-free position K: Tap DR | Tap D | hold D 5 + shield | ScootFwd -> (-1436.2911, 362.6024) facing 53DA,
+holdz 0x240 e=2. Settled-camera finish: none with 1-2 turns; 3-turn search running.
