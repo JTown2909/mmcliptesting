@@ -17,7 +17,7 @@ for fn in glob.glob(SP + "/lpdisp_*.jsonl"):
     for l in open(fn):
         r = json.loads(l)
         if r["ok"]: D[(r["a"] >> 4, r["move"])] = (r["dx"], r["dz"])
-g = G(ROM); g.load(LP); g.run([(2, 0, 0, 0)]); pid = os.getpid()
+g = G(ROM); g.load(LP); g.run([(2, 0, 0, 0)]); pid = os.getpid(); base0 = f"/dev/shm/_q{pid}_base.m64"; g.save(base0)
 stk = [f"/dev/shm/_q{pid}_{i}.m64" for i in range(8)]
 out = open(SP + f"/lp4{'R' if RUNS else ''}_{part}.txt", "a")
 seen = {}; nodes = [0]; tried = set()
@@ -27,23 +27,28 @@ def allowed(prev, a):
     if kind(prev) in ("ESS", "SpinInPlace") and kind(a) == kind(prev): return False
     if prev.startswith("Snap") and a.startswith("Snap"): return False
     return True
+def nsteps(path): return len([p for p in path if p != "Shield"])
 def report(path, d):
-    """Link stands at a node: position hit? full clip with the current facing?"""
+    """Link stands at a node: position hit? full clip with the current facing? (verified by a clean replay)"""
     x, y, z, f = g.pos()
-    pd = pos_dist(x, z)
-    if pd > 0.02: return
-    tag = f"POS steps={len(path)} {' | '.join(path)}  (rest {x:.4f},{z:.4f} facing {f:04X} dist {pd:.4f})"
+    if pos_dist(x, z) > 0.02: return
+    g.save(stk[7]); g.load(base0)
+    for a in path: step(g, a)
+    x, y, z, f = g.pos(); pd = pos_dist(x, z)
+    if pd > 0.02:
+        out.write(f"unverified {' | '.join(path)}\n"); out.flush(); g.load(stk[7]); return
+    tag = f"POS steps={nsteps(path)} {' | '.join(path)}  (rest {x:.4f},{z:.4f} facing {f:04X} dist {pd:.4f})"
     full = []
     for fin, e, rows in WB.get(f >> 4, ()):
         if sliver_dist(rows, x, z) <= 0.02:
-            g.save(stk[7]); ok = (final_z if fin == "holdz" else final)(g, e); g.load(stk[7])
+            g.save(stk[3] + "f"); ok = (final_z if fin == "holdz" else final)(g, e); g.load(stk[3] + "f")
             if ok: full.append(f"{'hold Z' if fin == 'holdz' else 'tap target'} Up {4 + e}")
     msg = ("CLIP " + tag + " -> " + ", ".join(full)) if full else tag
-    out.write(msg + "\n"); out.flush(); print(msg, flush=True)
+    out.write(msg + "\n"); out.flush(); print(msg, flush=True); g.load(stk[7])
 def last_move(path, d):
     """predict every final move from here with the clip-spot move table; emulate predicted near-hits"""
     x, y, z, f = g.pos()
-    if len(path) >= 4 or (path and path[-1] in MOVES and False): return
+    if nsteps(path) >= 4: return
     for m in MOVES:
         v = D.get((f >> 4, m))
         if not v or (path and not allowed(path[-1], m)): continue
@@ -55,13 +60,11 @@ def runs(path, d):
     """one timed run (8 dirs, 1..30 frames) then shield"""
     g.save(stk[5])
     for dn, (sx, sy) in H8.items():
-        g.load(stk[5])
         for n in range(1, 31):
-            g.frame(0, sx, sy); g.save(stk[4]); step(g, "Shield")
-            p2 = path + [f"Run {dn} {n} + Shield"]
+            g.load(stk[5]); step(g, f"Run {dn} {n}"); step(g, "Shield")
+            p2 = path + [f"Run {dn} {n}", "Shield"]
             report(p2, d + 1)
-            if len(p2) < 4: last_move(p2, d + 1)
-            g.load(stk[4])
+            if len(p2) < 5: last_move(p2, d + 1)
     g.load(stk[5])
 def dfs(path, d, prev):
     g.save(stk[d]); nodes[0] += 1
