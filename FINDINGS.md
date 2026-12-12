@@ -158,3 +158,11 @@ taps, spins, ESS 1-8): E, F, G, ESS Lx6|Tap U|hold DL 6+shield, ESS Lx7|Tap D|ho
 ESS Lx8|Tap UR|hold U 4+shield|Backflip, ESS Lx4|Tap L|hold L 5+shield|ScootL1.
 New run-free 4-step position H: ESS Rx2 | Tap D | SidehopL | ScootFwd -> (-1436.7408, 362.4724) facing 224A,
 holdz 0x280 e=2. No 1-2 turn finish; 3-turn search running.
+
+### Pins are not free (Dec 12)
+"Pin <dir>" (target, then hold Z + a direction for 150 frames) does NOT stop Link against a wall: with Z held he
+keeps strafing, so the end position depends on the exact hold length. Every 4-step position using a pin
+(F, G, I) needs an exact 150-frame hold and is unusable. Example: position I (ESS Rx1 | Pin L | Tap UL |
+Backflip) + Tap UL | Tap UL | SpinInPlace x3 | hold Z | Up 4 clips with any waits between steps, but only if
+Pin L is held exactly 150 frames (140-160 tested: only 150 works). lp4.py now has NOPINS=1 (and START=<index>
+to resume); the search was restarted without pins. None of the earlier good setups use pins.

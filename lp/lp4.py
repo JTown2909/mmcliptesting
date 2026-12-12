@@ -11,7 +11,9 @@ TURNS = ["SnapU", "SnapD", "SnapL", "SnapR"] + [f"ESS {s}x{k}" for s in "LR" for
       + [f"SpinInPlace x{n}" for n in range(1, 5)] + [f"Tap {d}" for d in H8]
 MOVES = ["ScootFwd", "ScootL1", "ScootR1", "SidehopL", "SidehopR", "Backflip", "ZSpinU", "ZSpinL", "ZSpinR"]
 PINS = [f"Pin {d}" for d in H8]
-STEPS = TURNS + MOVES + PINS
+# Pins dropped: with Z held Link keeps strafing, so a "pin" is really an exact-length hold (Pin L needed exactly 150 frames)
+STEPS = TURNS + MOVES + ([] if os.environ.get("NOPINS") else PINS)
+START = int(os.environ.get("START", 0))   # resume: skip first steps with a lower index (and the root node)
 D = {}
 for fn in glob.glob(SP + "/lpdisp_*.jsonl"):
     for l in open(fn):
@@ -68,13 +70,16 @@ def runs(path, d):
     g.load(stk[5])
 def dfs(path, d, prev):
     g.save(stk[d]); nodes[0] += 1
-    report(path, d)
-    if d < 4: last_move(path, d)
-    if RUNS and d <= 2 and not any(p.startswith("Run") for p in path): runs(path, d); g.load(stk[d])
+    if d == 0 and START: pass
+    else:
+        report(path, d)
+        if d < 4: last_move(path, d)
+    if d == 0 and START: pass
+    elif RUNS and d <= 2 and not any(p.startswith("Run") for p in path): runs(path, d); g.load(stk[d])
     if d >= 3: return
     for a in STEPS:
         if not allowed(prev, a): continue
-        if d == 0 and STEPS.index(a) % nparts != part: continue
+        if d == 0 and (STEPS.index(a) % nparts != part or STEPS.index(a) < START): continue
         g.load(stk[d]); step(g, a)
         x, y, z, f = g.pos(); k = (round(x, 4), round(z, 4), f, g.cam())
         if seen.get(k, 9) <= d + 1: continue
