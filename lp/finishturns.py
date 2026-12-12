@@ -1,0 +1,30 @@
+"""From a core path, try sequences of up to 3 cheap turns (snap / tap / spin-in-place, no specific ESS) and the finish."""
+import sys, itertools; sys.path.insert(0, ".")
+from lpsteps import *
+P = sys.argv[1].split(" | ")
+CHEAP = ["SnapU", "SnapD", "SnapL", "SnapR"] + [f"Tap {d}" for d in H8] + [f"SpinInPlace x{n}" for n in range(1, 5)]
+g = G(ROM); g.load(LP); g.run([(2, 0, 0, 0)])
+for a in P: step(g, a)
+x, y, z, f = g.pos(); print(f"core rest ({x:.4f},{z:.4f}) facing {f:04X}", flush=True)
+g.save("/dev/shm/_core.m64"); found = 0
+def ok_seq(seq):
+    for i in range(1, len(seq)):
+        a, b = seq[i - 1], seq[i]
+        if a.split()[0] == b.split()[0] and not a.startswith("Snap"): return False   # no tap-tap / spin-spin
+        if a.startswith("Snap") and b.startswith("Snap"): return False
+    return True
+for L in (1, 2, 3):
+    for seq in itertools.product(CHEAP, repeat=L):
+        if not ok_seq(seq): continue
+        g.load("/dev/shm/_core.m64")
+        for a in seq: step(g, a)
+        x, y, z, f = g.pos()
+        if not (0x0220 <= f <= 0x0460): continue
+        g.save("/dev/shm/_core2.m64")
+        for fin in ("tap", "holdz"):
+            for e in (0, 1, 2):
+                g.load("/dev/shm/_core2.m64")
+                if (final_z if fin == "holdz" else final)(g, e):
+                    found += 1
+                    print(f"CLIP {' | '.join(P + list(seq))} | {'hold Z' if fin == 'holdz' else 'tap target'} | Up {4 + e} + A  facing {f:04X}", flush=True)
+    print("done length", L, "found", found, flush=True)
