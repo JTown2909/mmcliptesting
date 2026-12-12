@@ -120,3 +120,9 @@ Next: lpbeam2.py adds ESS snaps (cheap) and an ESS-tap budget.
 SnapD | ESS Rx2 | SidehopL | SpinInPlace x3 | ScootFwd | Tap DR | Tap UL | SpinInPlace x3 | ESS Lx6
 | hold Z (keep holding) | Up 6 frames, then A. Clips with 0/5/15/30/60-frame waits and 20/20 random waits.
 Footage: videos/laundry_2ess_steps.mp4. (Cost metric per user: number of steps needing a specific ESS turn.)
+
+### Best so far: 1 specific-ESS step (everything else snaps / tap turns / spins / scoots), robust to step timing
+SnapD | ESS Rx2 | SidehopL | SpinInPlace x2 | ScootFwd | Tap UR | Tap UL | SnapD | Tap DL (facing 02CA)
+| hold Z (keep holding) | Up 6 frames, then A. Rest (-1437.1680, 362.8083).
+Clips with 0/5/15/30/60-frame waits between every step and 20/20 random 0–40 waits.
+Footage: videos/laundry_1ess_step.mp4. Found by lpbeam2.py (ESS budget 1).
