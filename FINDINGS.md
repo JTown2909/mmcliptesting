@@ -126,3 +126,5 @@ SnapD | ESS Rx2 | SidehopL | SpinInPlace x2 | ScootFwd | Tap UR | Tap UL | SnapD
 | hold Z (keep holding) | Up 6 frames, then A. Rest (-1437.1680, 362.8083).
 Clips with 0/5/15/30/60-frame waits between every step and 20/20 random 0–40 waits.
 Footage: videos/laundry_1ess_step.mp4. Found by lpbeam2.py (ESS budget 1).
+Alternative 1-ESS setup (also robust, 0/5/15/30/60 + 20/20 random): SnapD | ESS Rx2 | SidehopL | SpinInPlace x3 |
+ScootFwd | Tap UL | Tap UR | SnapU | Tap UR (facing ~02E0) | hold Z, Up 6 + A.
