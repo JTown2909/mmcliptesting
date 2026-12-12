@@ -185,3 +185,6 @@ faces a clip-ready angle, so there is no 4-step setup with these moves. Exact cl
 A (finishable -> 6-step setup), E, H, H', J, K (+ pin-based F, G, I, which need an exact 150-frame hold).
 Best result stays the 6-step setup: ESS Lx3 | Tap DL | hold UL 5 + shield | ScootFwd | SnapR | ESS Rx1 |
 tap target | Up 5 + A.
+Settled-camera re-check (wait after the last move, then 1-2 turns): A gives only the known SnapR|ESS Rx1 and
+Tap R|ESS Rx1; E, H, H' (Tap D|ESS Rx2|SidehopL|ScootFwd): none. So no 5-step setup ending in a turn.
+lp/lp5.py: search for 5-step setups ending in a move (<=3 steps, a turn into clip-ready facing, final move).
