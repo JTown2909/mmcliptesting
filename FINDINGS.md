@@ -189,3 +189,4 @@ Settled-camera re-check (wait after the last move, then 1-2 turns): A gives only
 Tap R|ESS Rx1; E, H, H' (Tap D|ESS Rx2|SidehopL|ScootFwd): none. So no 5-step setup ending in a turn.
 lp/lp5.py: search for 5-step setups ending in a move (<=3 steps, a turn into clip-ready facing, final move).
 Position K (settled camera): no finish with 1-3 turns.
+lp5 (5-step, ends in a move): stopped after the 4 snap first steps, no clip.
