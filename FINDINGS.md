@@ -145,3 +145,11 @@ Exact (inside a sliver after 4 steps, counting "hold N frames then shield" as on
 Near misses (no 1-2 turn finish found): ESS Lx6|Tap U|hold DL 6+shield (3 steps, 0.012 off, checked);
 ESS Lx7|Tap D|hold UR 5+shield|ScootFwd (0.0034); ESS Lx8|Tap UR|hold U 4+shield|Backflip (0.0034);
 ESS Lx4|Tap L|hold L 5+shield|ScootL1 (0.0096).
+
+Note: earlier "no 1-2 turn finish" results for these positions came from finishturns.py runs that shared
+/dev/shm temp files while running in parallel, so they were invalid. Fixed (per-process files + clean-replay
+check on every hit); all positions are being re-run.
+Real clip found from position G (7 steps, 2 specific-ESS steps, but timing-sensitive):
+ESS Lx8 | Pin D | hold UL 3 + shield | ScootR1 | Tap U | SnapU | ESS Rx1 (facing 02DD) | hold Z | Up 4 + A.
+Clips with 0/5/15-frame waits, fails with 30/60, 15/20 random waits (the camera drifts before Tap U).
+Not better than the 6-step setup.
