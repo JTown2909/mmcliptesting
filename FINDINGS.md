@@ -168,3 +168,7 @@ Pin L is held exactly 150 frames (140-160 tested: only 150 works). lp4.py now ha
 to resume); the search was restarted without pins. None of the earlier good setups use pins.
 Position E 3-turn finish: ESS Lx6 | ScootR1 | hold DL 5 + shield | ScootFwd | SpinInPlace x3 | SnapR | ESS Lx1 |
 hold Z | Up 4 + A (7 steps) clips only with zero waits between steps (5+ frame waits fail, 0/20 random) -> unusable.
+Position E 3-turn search done: 5 finishes, all worse than the 6-step setup (one needs zero waits, four add 2 more ESS).
+Run-free position H (ESS Rx2 | Tap D | SidehopL | ScootFwd): no finish with 1-3 turns.
+New position J (no specific ESS): SpinInPlace x1 | ScootL1 | hold UL 3 + shield | Backflip -> (-1436.1425, 362.9839)
+facing CE7D, holdz 0x230 e=2. No 1-2 turn finish; 3-turn search running.
