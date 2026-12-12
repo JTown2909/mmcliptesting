@@ -166,3 +166,5 @@ keeps strafing, so the end position depends on the exact hold length. Every 4-st
 Backflip) + Tap UL | Tap UL | SpinInPlace x3 | hold Z | Up 4 clips with any waits between steps, but only if
 Pin L is held exactly 150 frames (140-160 tested: only 150 works). lp4.py now has NOPINS=1 (and START=<index>
 to resume); the search was restarted without pins. None of the earlier good setups use pins.
+Position E 3-turn finish: ESS Lx6 | ScootR1 | hold DL 5 + shield | ScootFwd | SpinInPlace x3 | SnapR | ESS Lx1 |
+hold Z | Up 4 + A (7 steps) clips only with zero waits between steps (5+ frame waits fail, 0/20 random) -> unusable.
