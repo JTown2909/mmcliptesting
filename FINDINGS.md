@@ -153,3 +153,8 @@ Real clip found from position G (7 steps, 2 specific-ESS steps, but timing-sensi
 ESS Lx8 | Pin D | hold UL 3 + shield | ScootR1 | Tap U | SnapU | ESS Rx1 (facing 02DD) | hold Z | Up 4 + A.
 Clips with 0/5/15-frame waits, fails with 30/60, 15/20 random waits (the camera drifts before Tap U).
 Not better than the 6-step setup.
+Re-run with the fixed finishturns.py (all clean-replay checked): none of these clip with 1-2 extra turns (snaps,
+taps, spins, ESS 1-8): E, F, G, ESS Lx6|Tap U|hold DL 6+shield, ESS Lx7|Tap D|hold UR 5+shield|ScootFwd,
+ESS Lx8|Tap UR|hold U 4+shield|Backflip, ESS Lx4|Tap L|hold L 5+shield|ScootL1.
+New run-free 4-step position H: ESS Rx2 | Tap D | SidehopL | ScootFwd -> (-1436.7408, 362.4724) facing 224A,
+holdz 0x280 e=2. No 1-2 turn finish; 3-turn search running.
