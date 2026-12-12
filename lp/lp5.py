@@ -61,16 +61,21 @@ def last_move(path, d):
         tried.add(k); g.save(stk[6]); step(g, m); report(path + [m], d + 1); g.load(stk[6])
 def turn_then_move(path, d):
     """path has 3 steps: try every turn as step 4; if Link then faces a clip-ready angle, try final moves"""
-    g.save(stk[4]); f0 = g.pos()[3]
+    x, y, z, f0 = g.pos()
+    # facing bins (clip-ready range) from which some final move would land near a clip spot
+    good = {b for b in range(0x22, 0x47) for m in MOVES
+            if (b, m) in D and pos_dist(x + D[(b, m)][0], z + D[(b, m)][1]) <= 0.3}
+    if not good: return
+    g.save(stk[4])
     for t in TURNS:
         if path and not allowed(path[-1], t): continue
         k = t.split()
         if k[0] == "ESS": pf = (f0 + (0x708 if k[1][0] == "L" else -0x708) * int(k[1][2:])) & 0xFFFF
         elif k[0] == "SpinInPlace": pf = (f0 - 0x1E0 * int(k[1][1:])) & 0xFFFF
         else: pf = None
-        if pf is not None and not (0x200 <= pf <= 0x480): continue
+        if pf is not None and not any(abs((pf >> 4) - b) <= 1 for b in good): continue
         g.load(stk[4]); step(g, t)
-        if 0x220 <= g.pos()[3] <= 0x460: last_move(path + [t], d + 1)
+        if (g.pos()[3] >> 4) in good: last_move(path + [t], d + 1)
     g.load(stk[4])
 def runs(path, d):
     """one timed run (8 dirs, 1..30 frames) then shield"""
