@@ -139,7 +139,9 @@ must be exactly 5 frames (4 and 6 fail). Footage: videos/laundry_6step.mp4. Sear
 Exact (inside a sliver after 4 steps, counting "hold N frames then shield" as one step):
 - ESS Lx3 | Tap DL | hold UL 5 + shield | ScootFwd -> (-1435.6517, 371.8181), tap 0x230 e=1 (finished by the 6-step setup above)
 - ESS Lx6 | ScootR1 | hold DL 5 + shield | ScootFwd -> (-1435.8068, 380.8427) facing 3FED, holdz 0x310 e=0
-  (no single cheap/ESS turn reaches 0x310 from here; 2-turn search running)
-Near misses (no 1-2 turn finish found): ESS Lx6|Tap U|hold DL 6+shield (3 steps, 0.012 off);
+  (no 1-2 turn finish; 3-turn search running)
+- ESS Lx8 | Pin D | hold UL 2 + shield | ScootR1 -> (-1437.2139, 371.7802) facing 07F2, tap 0x340 e=1 (no 1-2 turn finish)
+- ESS Lx8 | Pin D | hold UL 3 + shield | ScootR1 -> (-1435.4792, 380.6090) facing 07F1, holdz 0x2D0 e=0 (no 1-2 turn finish)
+Near misses (no 1-2 turn finish found): ESS Lx6|Tap U|hold DL 6+shield (3 steps, 0.012 off, checked);
 ESS Lx7|Tap D|hold UR 5+shield|ScootFwd (0.0034); ESS Lx8|Tap UR|hold U 4+shield|Backflip (0.0034);
 ESS Lx4|Tap L|hold L 5+shield|ScootL1 (0.0096).
