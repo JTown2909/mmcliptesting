@@ -1,0 +1,82 @@
+"""Exhaustive <=4-step search for the laundry clip spot, every known move (emulated).
+Steps: snaps, specific ESS L/R 1..8, spins 1..4, tap turns (8), scoots, sidehops, backflip, Z-spins, wall pins,
+and (mode RUNS) one timed run into shield. Every node: position check vs all slivers (any facing) and, if the
+facing also fits, the real finish. Last step: the move table (measured ending at the clip spot) predicts each
+final move's landing; only predicted near-hits are emulated.
+usage: lp4.py part nparts [RUNS]"""
+import sys, os, json, glob; sys.path.insert(0, ".")
+from lpsteps import *
+part, nparts = int(sys.argv[1]), int(sys.argv[2]); RUNS = len(sys.argv) > 3
+TURNS = ["SnapU", "SnapD", "SnapL", "SnapR"] + [f"ESS {s}x{k}" for s in "LR" for k in range(1, 9)] \
+      + [f"SpinInPlace x{n}" for n in range(1, 5)] + [f"Tap {d}" for d in H8]
+MOVES = ["ScootFwd", "ScootL1", "ScootR1", "SidehopL", "SidehopR", "Backflip", "ZSpinU", "ZSpinL", "ZSpinR"]
+PINS = [f"Pin {d}" for d in H8]
+STEPS = TURNS + MOVES + PINS
+D = {}
+for fn in glob.glob(SP + "/lpdisp_*.jsonl"):
+    for l in open(fn):
+        r = json.loads(l)
+        if r["ok"]: D[(r["a"] >> 4, r["move"])] = (r["dx"], r["dz"])
+g = G(ROM); g.load(LP); g.run([(2, 0, 0, 0)]); pid = os.getpid()
+stk = [f"/dev/shm/_q{pid}_{i}.m64" for i in range(8)]
+out = open(SP + f"/lp4{'R' if RUNS else ''}_{part}.txt", "a")
+seen = {}; nodes = [0]; tried = set()
+def kind(a): return a.split()[0] if not a.startswith("ESS") else "ESS"
+def allowed(prev, a):
+    if prev is None: return True
+    if kind(prev) in ("ESS", "SpinInPlace") and kind(a) == kind(prev): return False
+    if prev.startswith("Snap") and a.startswith("Snap"): return False
+    return True
+def report(path, d):
+    """Link stands at a node: position hit? full clip with the current facing?"""
+    x, y, z, f = g.pos()
+    pd = pos_dist(x, z)
+    if pd > 0.02: return
+    tag = f"POS steps={len(path)} {' | '.join(path)}  (rest {x:.4f},{z:.4f} facing {f:04X} dist {pd:.4f})"
+    full = []
+    for fin, e, rows in WB.get(f >> 4, ()):
+        if sliver_dist(rows, x, z) <= 0.02:
+            g.save(stk[7]); ok = (final_z if fin == "holdz" else final)(g, e); g.load(stk[7])
+            if ok: full.append(f"{'hold Z' if fin == 'holdz' else 'tap target'} Up {4 + e}")
+    msg = ("CLIP " + tag + " -> " + ", ".join(full)) if full else tag
+    out.write(msg + "\n"); out.flush(); print(msg, flush=True)
+def last_move(path, d):
+    """predict every final move from here with the clip-spot move table; emulate predicted near-hits"""
+    x, y, z, f = g.pos()
+    if len(path) >= 4 or (path and path[-1] in MOVES and False): return
+    for m in MOVES:
+        v = D.get((f >> 4, m))
+        if not v or (path and not allowed(path[-1], m)): continue
+        if pos_dist(x + v[0], z + v[1]) > 0.3: continue
+        k = (round(x, 4), round(z, 4), f, g.cam(), m)
+        if k in tried: continue
+        tried.add(k); g.save(stk[6]); step(g, m); report(path + [m], d + 1); g.load(stk[6])
+def runs(path, d):
+    """one timed run (8 dirs, 1..30 frames) then shield"""
+    g.save(stk[5])
+    for dn, (sx, sy) in H8.items():
+        g.load(stk[5])
+        for n in range(1, 31):
+            g.frame(0, sx, sy); g.save(stk[4]); step(g, "Shield")
+            p2 = path + [f"Run {dn} {n} + Shield"]
+            report(p2, d + 1)
+            if len(p2) < 4: last_move(p2, d + 1)
+            g.load(stk[4])
+    g.load(stk[5])
+def dfs(path, d, prev):
+    g.save(stk[d]); nodes[0] += 1
+    report(path, d)
+    if d < 4: last_move(path, d)
+    if RUNS and d <= 2 and not any(p.startswith("Run") for p in path): runs(path, d); g.load(stk[d])
+    if d >= 3: return
+    for a in STEPS:
+        if not allowed(prev, a): continue
+        if d == 0 and STEPS.index(a) % nparts != part: continue
+        g.load(stk[d]); step(g, a)
+        x, y, z, f = g.pos(); k = (round(x, 4), round(z, 4), f, g.cam())
+        if seen.get(k, 9) <= d + 1: continue
+        seen[k] = d + 1
+        dfs(path + [a], d + 1, a)
+    if d == 1: print(f"  done {path} nodes {nodes[0]}", flush=True)
+dfs([], 0, None)
+print("finished nodes", nodes[0], flush=True)
