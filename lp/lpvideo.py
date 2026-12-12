@@ -68,6 +68,8 @@ for i, (lab, a) in enumerate(STEPS):
     elif a == "FIN2": g.run([(UPN, 0, 0, 80), (25, A, 0, 80), (40, 0, 0, 80)])
     elif a == "FINZ1": g.run([(6, Z, 0, 0)])
     elif a == "FINZ2": g.run([(UPN, Z, 0, 80), (25, Z | A, 0, 80), (40, 0, 0, 80)])
-    else: step(g, a); g.run([(6, 0, 0, 0)])
+    else:
+        step(g, a)
+        if not a.startswith("Run "): g.run([(6, 0, 0, 0)])
 proc.stdin.close(); proc.wait()
 print(out, n[0], "frames,", "CLIP" if clip[0] else "NO CLIP")

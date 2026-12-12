@@ -128,3 +128,9 @@ Clips with 0/5/15/30/60-frame waits between every step and 20/20 random 0–40 w
 Footage: videos/laundry_1ess_step.mp4. Found by lpbeam2.py (ESS budget 1).
 Alternative 1-ESS setup (also robust, 0/5/15/30/60 + 20/20 random): SnapD | ESS Rx2 | SidehopL | SpinInPlace x3 |
 ScootFwd | Tap UL | Tap UR | SnapU | Tap UR (facing ~02E0) | hold Z, Up 6 + A.
+
+### Shortest so far: 6 steps (exhaustive <=4-step search + 2 turns), one short timed hold
+ESS Lx3 | Tap DL | hold UL 5 frames then shield | ScootFwd   -> (-1435.6517, 371.8181) inside the 0x230 sliver
+| SnapR (or Tap R) | ESS Rx1 (facing 023A) | tap target, settle | Up 5 + A.
+Specific-ESS steps: 2. Clips with 0/5/15/30/60-frame waits between steps and 20/20 random waits; the UL hold
+must be exactly 5 frames (4 and 6 fail). Footage: videos/laundry_6step.mp4. Search: lp/lp4.py.
