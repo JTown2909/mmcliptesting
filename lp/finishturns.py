@@ -1,5 +1,5 @@
 """From a core path, try sequences of up to 3 cheap turns (snap / tap / spin-in-place, no specific ESS) and the finish."""
-import sys, itertools; sys.path.insert(0, ".")
+import sys, os, itertools; sys.path.insert(0, ".")
 from lpsteps import *
 P = sys.argv[1].split(" | ")
 CHEAP = ["SnapU", "SnapD", "SnapL", "SnapR"] + [f"Tap {d}" for d in H8] + [f"SpinInPlace x{n}" for n in range(1, 5)]
@@ -13,7 +13,7 @@ def ok_seq(seq):
         if a.split()[0] == b.split()[0] and not a.startswith("Snap"): return False   # no tap-tap / spin-spin
         if a.startswith("Snap") and b.startswith("Snap"): return False
     return True
-for L in (1, 2, 3):
+for L in [int(v) for v in os.environ.get("LENS", "1,2,3").split(",")]:
     for seq in itertools.product(CHEAP, repeat=L):
         if not ok_seq(seq): continue
         g.load("/dev/shm/_core.m64")
