@@ -134,3 +134,12 @@ ESS Lx3 | Tap DL | hold UL 5 frames then shield | ScootFwd   -> (-1435.6517, 371
 | SnapR (or Tap R) | ESS Rx1 (facing 023A) | tap target, settle | Up 5 + A.
 Specific-ESS steps: 2. Clips with 0/5/15/30/60-frame waits between steps and 20/20 random waits; the UL hold
 must be exactly 5 frames (4 and 6 fail). Footage: videos/laundry_6step.mp4. Search: lp/lp4.py.
+
+### 4-step positions (lp4.py, exhaustive, in progress)
+Exact (inside a sliver after 4 steps, counting "hold N frames then shield" as one step):
+- ESS Lx3 | Tap DL | hold UL 5 + shield | ScootFwd -> (-1435.6517, 371.8181), tap 0x230 e=1 (finished by the 6-step setup above)
+- ESS Lx6 | ScootR1 | hold DL 5 + shield | ScootFwd -> (-1435.8068, 380.8427) facing 3FED, holdz 0x310 e=0
+  (no single cheap/ESS turn reaches 0x310 from here; 2-turn search running)
+Near misses (no 1-2 turn finish found): ESS Lx6|Tap U|hold DL 6+shield (3 steps, 0.012 off);
+ESS Lx7|Tap D|hold UR 5+shield|ScootFwd (0.0034); ESS Lx8|Tap UR|hold U 4+shield|Backflip (0.0034);
+ESS Lx4|Tap L|hold L 5+shield|ScootL1 (0.0096).
