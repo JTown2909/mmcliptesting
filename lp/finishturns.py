@@ -3,6 +3,7 @@ import sys, os, itertools; sys.path.insert(0, ".")
 from lpsteps import *
 P = sys.argv[1].split(" | ")
 CHEAP = ["SnapU", "SnapD", "SnapL", "SnapR"] + [f"Tap {d}" for d in H8] + [f"SpinInPlace x{n}" for n in range(1, 5)]
+if os.environ.get("WITHESS"): CHEAP += [f"ESS {s}x{k}" for s in "LR" for k in range(1, 9)]
 g = G(ROM); g.load(LP); g.run([(2, 0, 0, 0)])
 for a in P: step(g, a)
 x, y, z, f = g.pos(); print(f"core rest ({x:.4f},{z:.4f}) facing {f:04X}", flush=True)
@@ -10,7 +11,7 @@ g.save("/dev/shm/_core.m64"); found = 0
 def ok_seq(seq):
     for i in range(1, len(seq)):
         a, b = seq[i - 1], seq[i]
-        if a.split()[0] == b.split()[0] and not a.startswith("Snap"): return False   # no tap-tap / spin-spin
+        if a.split()[0] == b.split()[0] and not a.startswith("Snap") and not a.startswith("Tap"): return False   # no ESS-ESS / spin-spin
         if a.startswith("Snap") and b.startswith("Snap"): return False
     return True
 for L in [int(v) for v in os.environ.get("LENS", "1,2,3").split(",")]:
