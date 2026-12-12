@@ -177,3 +177,11 @@ the camera is still swinging after the Backflip, so waiting before the next step
 waits clip; UL 2/4 frames fail). With the camera settled first (wait after Backflip): no finish with 1-3 turns.
 New ESS-free position K: Tap DR | Tap D | hold D 5 + shield | ScootFwd -> (-1436.2911, 362.6024) facing 53DA,
 holdz 0x240 e=2. Settled-camera finish: none with 1-2 turns; 3-turn search running.
+
+### lp4 exhaustive <=4-step search: finished (Dec 12)
+Every path of up to 4 steps (snaps, ESS L/R 1-8, spins 1-4, 8 taps, scoots, sidehops, backflip, Z-spins, and at most
+one timed hold 1-30 frames + shield; pins excluded) was emulated. No 4-step path both lands in a clip spot AND
+faces a clip-ready angle, so there is no 4-step setup with these moves. Exact clip-spot positions found:
+A (finishable -> 6-step setup), E, H, H', J, K (+ pin-based F, G, I, which need an exact 150-frame hold).
+Best result stays the 6-step setup: ESS Lx3 | Tap DL | hold UL 5 + shield | ScootFwd | SnapR | ESS Rx1 |
+tap target | Up 5 + A.
