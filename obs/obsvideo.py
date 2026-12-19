@@ -1,15 +1,21 @@
 """Footage of an observatory angle setup with steps, watches and input display beside the picture.
-usage: obsvideo.py out.mp4 title"""
+usage: obsvideo.py out.mp4 title route(3bomb|2bomb)"""
 import sys, os, ctypes as C, subprocess
 os.environ["M64_GFX"] = "video-angrylion-headless.so"; os.environ["M64_RSP"] = "mupen64plus-rsp-cxd4.so"
-out, title = sys.argv[1], sys.argv[2]; sys.argv = ["x", "0", "1", "0"]
+out, title, ROUTE = sys.argv[1], sys.argv[2], sys.argv[3]; sys.argv = ["x", "0", "1", "0"]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import obsbfs2 as B
 from PIL import Image, ImageDraw, ImageFont
-STEPS = [("ESS down x4 (to 1083)", ("ess", -4)), ("Bomb: pull, set down, get hit", ("do", "Bomb")),
-         ("ESS up x3 (to 231D)", ("ess", 3)), ("Bomb", ("do", "Bomb")),
-         ("ESS down x3 (to 0B88)", ("ess", -3)), ("Bomb", ("do", "Bomb")),
-         ("ESS snap down (to CFD4)", ("snap", "D")), ("ESS right x8 (to 0814)", ("ess", 8)), ("Done: angle 0814", ("idle", 40))]
+ROUTES = {
+ "3bomb": [("ESS down x4 (to 1083)", ("ess", -4)), ("Bomb: pull, set down, get hit", ("do", "Bomb")),
+           ("ESS up x3 (to 231D)", ("ess", 3)), ("Bomb", ("do", "Bomb")),
+           ("ESS down x3 (to 0B88)", ("ess", -3)), ("Bomb", ("do", "Bomb")),
+           ("Put on Zora Mask (faces camera)", ("mask", 0)), ("ESS right x8 (to 0814)", ("ess", 8)), ("Done: angle 0814", ("idle", 40))],
+ "2bomb": [("Bomb: pull, set down, get hit", ("do", "Bomb")),
+           ("GFS out, swing holding up-right", ("do", "GSwing UR")),
+           ("ESS down x2 (to 11F0)", ("ess", -2)), ("Bomb", ("do", "Bomb")),
+           ("Put on Zora Mask (faces camera)", ("mask", 0)), ("ESS right x8 (to 0814)", ("ess", 8)), ("Done: angle 0814", ("idle", 40))]}
+STEPS = ROUTES[ROUTE]
 g = B.G(B.ROM)
 fw = C.c_int.in_dll(g.gfx, "harness_w"); fh = C.c_int.in_dll(g.gfx, "harness_h")
 buf = (C.c_ubyte * (1024 * 1024 * 4)).in_dll(g.gfx, "harness_frame")
@@ -22,7 +28,7 @@ proc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo",
                          "-r", "20", "-i", "-", "-pix_fmt", "yuv420p", "-vcodec", "libx264", "-crf", "20", out], stdin=subprocess.PIPE)
 cur = [-1]; n = [0]; orig = g.frame
 BTN = (("A", B.A, (70, 120, 255)), ("B", B.B, (60, 200, 90)), ("Z", B.Z, (200, 200, 200)),
-       ("C<", B.BOMBB, (240, 200, 40)), ("Cv", B.GFSB, (240, 200, 40)))
+       ("C<", B.BOMBB, (240, 200, 40)), ("Cv", B.GFSB, (240, 200, 40)), ("C>", B.R_CBUTTON, (240, 200, 40)))
 def frame(b=0, x=0, y=0, k=1):
     for _ in range(k):
         orig(b, x, y)
@@ -52,11 +58,12 @@ def frame(b=0, x=0, y=0, k=1):
             d.text((bx + 8, H - 28), nm, fill=(0, 0, 0) if b & m else (150, 150, 160), font=FS)
         proc.stdin.write(cv.tobytes()); n[0] += 1
 g.frame = frame
-B.setup(g); g.run([(20, 0, 0, 0)])
+B.setup(g); g.write(0x801EF4AC + 3, bytes([0x50])); g.run([(20, 0, 0, 0)])   # Zora Mask on C-right
 for i, (lab, (kind, v)) in enumerate(STEPS):
     cur[0] = i
     if kind == "ess": assert B.ess_turn(g, v) is not None, lab
     elif kind == "do": B.do(g, v)
+    elif kind == "mask": g.run([(2, B.R_CBUTTON, 0, 0), (140, 0, 0, 0)])
     elif kind == "snap": g.run([(30, 0, *B.ESSD[v]), (4, 0, 0, 0)])
     else: g.run([(v, 0, 0, 0)])
     g.run([(8, 0, 0, 0)])
