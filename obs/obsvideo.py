@@ -4,9 +4,13 @@ import sys, os, ctypes as C, subprocess
 os.environ["M64_GFX"] = "video-angrylion-headless.so"; os.environ["M64_RSP"] = "mupen64plus-rsp-cxd4.so"
 out, title, ROUTE = sys.argv[1], sys.argv[2], sys.argv[3]; sys.argv = ["x", "0", "1", "0"]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import obsbfs2 as B
+import obsbfs3 as B
 from PIL import Image, ImageDraw, ImageFont
 ROUTES = {
+ "v3": [("ESS down x1 (to 259B)", ("ess", -1)), ("Bomb: pull, set down, get hit", ("do", "Bomb")),
+        ("ESS down x8 (to EADF)", ("ess", -8)), ("Bomb", ("do", "Bomb")),
+        ("ESS up x1 (to EF6D)", ("ess", 1)), ("Bomb (camera settles at 4FD4)", ("do", "Bomb")),
+        ("Put on Zora Mask (to CFD4)", ("mask", 0)), ("ESS right x8 (to 0814)", ("ess", 8)), ("Done: angle 0814", ("idle", 40))],
  "3bomb": [("ESS down x4 (to 1083)", ("ess", -4)), ("Bomb: pull, set down, get hit", ("do", "Bomb")),
            ("ESS up x3 (to 231D)", ("ess", 3)), ("Bomb", ("do", "Bomb")),
            ("ESS down x3 (to 0B88)", ("ess", -3)), ("Bomb", ("do", "Bomb")),
@@ -66,6 +70,6 @@ for i, (lab, (kind, v)) in enumerate(STEPS):
     elif kind == "mask": g.run([(2, B.R_CBUTTON, 0, 0), (140, 0, 0, 0)])
     elif kind == "snap": g.run([(30, 0, *B.ESSD[v]), (4, 0, 0, 0)])
     else: g.run([(v, 0, 0, 0)])
-    g.run([(8, 0, 0, 0)])
+    B.settle(g)
 proc.stdin.close(); proc.wait()
 print(out, n[0], "frames, final angle %04X" % B.yaw(g), "OK" if B.yaw(g) == 0x0814 else "MISS")
