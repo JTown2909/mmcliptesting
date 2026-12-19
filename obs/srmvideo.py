@@ -10,7 +10,7 @@ WALK = dict(U=(0, 80), D=(0, -80), L=(-80, 0), R=(80, 0)); ESSD = dict(U=(0, 20)
 OFF = dict(U=0, L=0x4000, D=0x8000, R=0xC000); NAMES = dict(U="up", D="down", L="left", R="right")
 walks = [(w.split()[0], int(w.split()[1])) for w in walks.split(";") if w.strip()]
 def sd(a, b): return ((a - b + 0x8000) & 0xFFFF) - 0x8000
-steps = [(f"Hold {NAMES[d]} {n} frames, release", ("walk", d, n)) for d, n in walks]
+steps = [((f"Hold {NAMES[d]} into the tree (10+ frames)" if d == "U" and n >= 10 and os.environ.get("SRMSTATE") == "srm3.st" else f"Hold {NAMES[d]} {n} frames, release"), ("walk", d, n)) for d, n in walks]
 if snap != "none": steps.append((f"ESS snap {NAMES[snap]}", ("snap", snap)))
 for e in [e for e in esss.split(",") if e]: steps.append((f"ESS {NAMES[e[0]]} x{int(e[1:])}", ("ess", e[0], int(e[1:]))))
 steps += [("Throw (hold Z, press A)", ("throw",)), ("Walk into the grotto", ("grotto",)), ("Warp", ("wait", 300))]
