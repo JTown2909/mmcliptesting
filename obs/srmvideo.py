@@ -1,18 +1,18 @@
 """Replay an SRM warp setup with real inputs and record it (steps, watches, input display).
-usage: srmvideo.py out.mp4 "U 14;R 6" "snap U" ESSk     (walks; optional snap dir or 'none'; ESS steps +/-)"""
+usage: srmvideo.py out.mp4 "R 8;U 5" L "U9,R9"   (walks; ESS snap dir or none; ESS turns dir+frames)"""
 import sys, os, ctypes as C, subprocess, struct, math
 os.environ["M64_GFX"] = "video-angrylion-headless.so"; os.environ["M64_RSP"] = "mupen64plus-rsp-cxd4.so"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from srmenv import *
 from PIL import Image, ImageDraw, ImageFont
-out, walks, snap, essk = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
+out, walks, snap, esss = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]   # esss: "U9,R9" = ESS up 9 turning frames, then right 9
 WALK = dict(U=(0, 80), D=(0, -80), L=(-80, 0), R=(80, 0)); ESSD = dict(U=(0, 20), L=(-20, 0), D=(0, -20), R=(20, 0))
 OFF = dict(U=0, L=0x4000, D=0x8000, R=0xC000); NAMES = dict(U="up", D="down", L="left", R="right")
 walks = [(w.split()[0], int(w.split()[1])) for w in walks.split(";") if w.strip()]
 def sd(a, b): return ((a - b + 0x8000) & 0xFFFF) - 0x8000
 steps = [(f"Hold {NAMES[d]} {n} frames, release", ("walk", d, n)) for d, n in walks]
 if snap != "none": steps.append((f"ESS snap {NAMES[snap]}", ("snap", snap)))
-if essk: steps.append((f"ESS x{abs(essk)} ({'+' if essk > 0 else '-'}0x708 each)", ("ess", essk)))
+for e in [e for e in esss.split(",") if e]: steps.append((f"ESS {NAMES[e[0]]} x{int(e[1:])}", ("ess", e[0], int(e[1:]))))
 steps += [("Throw (hold Z, press A)", ("throw",)), ("Walk into the grotto", ("grotto",)), ("Warp", ("wait", 300))]
 g = Game(ROM)
 fw = C.c_int.in_dll(g.gfx, "harness_w"); fh = C.c_int.in_dll(g.gfx, "harness_h"); buf = (C.c_ubyte * (1024 * 1024 * 4)).in_dll(g.gfx, "harness_frame")
@@ -56,13 +56,7 @@ for i, (lab, act) in enumerate(steps):
     cur[0] = i
     if act[0] == "walk": g.frame(0, *WALK[act[1]], act[2]); g.frame(0, 0, 0, 20)
     elif act[0] == "snap": g.frame(0, *ESSD[act[1]], 30); g.frame(0, 0, 0, 6)
-    elif act[0] == "ess":
-        m = act[1]; y, c = g.pos()[3], cam(g)
-        for dd in "ULDR":
-            t = (c + OFF[dd]) & 0xFFFF; diff = sd(t, y)
-            if (m > 0 and diff > m * 0x708) or (m < 0 and diff < m * 0x708):
-                g.frame(0, *ESSD[dd], abs(m) + 1); break
-        g.frame(0, 0, 0, 10)
+    elif act[0] == "ess": g.frame(0, *ESSD[act[1]], act[2] + 1); g.frame(0, 0, 0, 10)
     elif act[0] == "throw": throw(g)
     elif act[0] == "grotto": walk_to(g, *GROTTO, frames=120)
     else: g.frame(0, 0, 0, act[1])
