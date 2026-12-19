@@ -23,8 +23,9 @@ def heap_blocks(e):
         a = nxt & 0x7FFFFF
     return out
 
-def boot_and_load(rom, kzs_path):
-    e = M64(rom)
+def boot_and_load(rom, kzs_path, pre_load=None):
+    global _last
+    e = M64(rom); _last = e
     e.step(200)
     press(e, L_DPAD)                 # throwaway save so kz initializes the slot
     data = open(kzs_path, "rb").read()
@@ -45,6 +46,7 @@ def boot_and_load(rom, kzs_path):
         nxt = chunks[i + 1][0] if i + 1 < len(chunks) else 0
         e.write(addr, struct.pack(">III", nxt, len(part), len(part)) + part)
     e.write(KZ_STATES_SLOT0, struct.pack(">I", chunks[0][0] + 12))
+    if pre_load: pre_load(e)
     press(e, R_DPAD, after=20)
     return e
 
