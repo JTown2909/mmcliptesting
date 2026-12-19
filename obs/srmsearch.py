@@ -21,10 +21,10 @@ if os.environ.get("WALKSET") == "2":     # every two-segment walk of 1-30 frames
     walks = [[(d1, n1), (d2, n2)] for d1 in "UDLR" for n1 in range(1, 31) for d2 in "UDLR" if d2 != d1 for n2 in range(1, 31)]
     walks = [w for w in walks if str(w) not in done]; random.Random(7).shuffle(walks)
 g = Game(ROM); g.step(5); g.load(ST); g.step(1); pid = os.getpid(); S0, S1 = f"/dev/shm/_w{pid}a.m64", f"/dev/shm/_w{pid}b.m64"; g.save(S0)
-out = open(SP + f"/srmsearch{os.environ.get('WALKSET', '')}_{part}.txt", "a"); n_eval = 0
+out = open(SP + f"/srmsearch{os.environ.get('SRMTAG', '')}{os.environ.get('WALKSET', '')}_{part}.txt", "a"); n_eval = 0
 for wi, w in enumerate(walks):
     if wi % nparts != part or wi < START: continue
-    open(SP + f"/srmsearch{os.environ.get('WALKSET', '')}_{part}.cur", "w").write(str(wi))
+    open(SP + f"/srmsearch{os.environ.get('SRMTAG', '')}{os.environ.get('WALKSET', '')}_{part}.cur", "w").write(str(wi))
     g.load(S0)
     for d, n in w: g.frame(0, *DIRS[d], n); g.frame(0, 0, 0, 20)
     if g.u32(LINK + 0x34C) == 0: continue                      # dropped the stale actor somehow
@@ -35,4 +35,4 @@ for wi, w in enumerate(walks):
             msg = f"HIT walk {w} -> pos ({x:.4f},{z:.4f}) yaw {a0:04X} cam {cam(g):04X} | {how} -> yaw {yv:04X} | slot {v:04X}"
             print(msg, flush=True); out.write(msg + "\n"); out.flush()
     print(f"done {w} evals {n_eval}", flush=True)
-print("finished", n_eval, flush=True); open(SP + f"/srmsearch{os.environ.get('WALKSET', '')}_{part}.cur", "w").write("done")
+print("finished", n_eval, flush=True); open(SP + f"/srmsearch{os.environ.get('SRMTAG', '')}{os.environ.get('WALKSET', '')}_{part}.cur", "w").write("done")

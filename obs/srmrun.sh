@@ -3,7 +3,7 @@
 p=$1; n=$2; start=${3:-0}
 while :; do
   python3 srmsearch.py $p $n $start
-  cur=$(cat $SP/srmsearch${WALKSET}_$p.cur 2>/dev/null)
+  cur=$(cat $SP/srmsearch${SRMTAG}${WALKSET}_$p.cur 2>/dev/null)
   [ "$cur" = done ] && break
   echo "hang at walk $cur, skipping"; start=$((cur + 1))
 done

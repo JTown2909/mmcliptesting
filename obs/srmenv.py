@@ -1,7 +1,7 @@
 """Woods of Mystery SRM grotto warp bench (JP 1.0, user's BizHawk state converted to a native m64p state)."""
 import sys, os, struct, math; sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "emu"))
 from game import *
-SP = os.environ["SP"]; ROM = SP + "/rom/jp10.z64"; ST = SP + "/st/srm.st"
+SP = os.environ["SP"]; ROM = SP + "/rom/jp10.z64"; ST = SP + "/st/" + os.environ.get("SRMSTATE", "srm.st")
 TBL = 0x8040D25C; SLOT = TBL + 10          # sEntrances[5] (home.rot.z = 4 -> index 5)
 GROTTO = (2.0, -889.0); SAVE_ENTRANCE = 0x801EF460
 CAM = PLAY + 0x220 + 0x136
