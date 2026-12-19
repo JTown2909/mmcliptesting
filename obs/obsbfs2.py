@@ -46,8 +46,6 @@ def apply(g, m):
     g.run([(1, BOMBB, 0, 0), (25, 0, 0, 0), (1, A, 0, 0), (6, 0, 0, 0)])
     if ess_turn(g, -a) is None or yaw(g) != HOME: return False
     g.run([(4, Z, 0, 0), (1, Z | A, 0, 0), (20, Z, 0, 0), (70, 0, 0, 0)]); return True
-g = G(ROM); setup(g); pid = os.getpid(); stk = [f"/dev/shm/_oc{pid}_{i}.m64" for i in range(depth + 1)]
-seen = set(); out = open(SP + f"/obsbfs2_{part}.txt", "a")
 def bombs(p): return sum(1 for m in p if m.startswith("Bomb"))
 def dfs(path, d):
     x, y, z, a = g.pos(); key = (a, g.cam(), round(x, 1), round(z, 1), bombs(path))
@@ -63,4 +61,9 @@ def dfs(path, d):
         g.load(stk[d])
         if apply(g, m): dfs(path + [m], d + 1)
     if d == 1: print("done", path, flush=True)
-dfs([], 0); print("finished", flush=True)
+def main():
+    global g, stk, seen, out
+    g = G(ROM); setup(g); pid = os.getpid(); stk = [f"/dev/shm/_oc{pid}_{i}.m64" for i in range(depth + 1)]
+    seen = set(); out = open(SP + f"/obsbfs2_{part}.txt", "a")
+    dfs([], 0); print("finished", flush=True)
+if __name__ == "__main__": main()
