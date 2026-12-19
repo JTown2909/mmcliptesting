@@ -22,7 +22,10 @@ def do(g, m):
         g.run([(1, BOMBB, 0, 0), (25, 0, 0, 0), (1, A, 0, 0), (4, 0, 0, 0)])
         k = m.split()[1] if " " in m else "0"
         if k != "0": g.run(ess(int(k[1:]), k[0] == "L"))
+        else: g.run([(12, 0, 0, 0)])
         g.run([(4, Z, 0, 0), (1, Z | A, 0, 0), (20, Z, 0, 0), (70, 0, 0, 0)])
+    elif m.startswith("GSwing"):                   # "GSwing UR": put GFS away if out, take it out, swing with the stick held
+        g.run([(1, A, 0, 0), (30, 0, 0, 0), (1, GFSB, 0, 0), (40, 0, 0, 0)]); do(g, "Swing " + m.split()[1])
     elif m == "ZTap":                              # tap Z: camera swings behind Link
         g.target_untarget_snap()
     else: raise ValueError(m)

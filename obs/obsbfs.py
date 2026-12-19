@@ -5,7 +5,7 @@ from obsmoves import *
 part, nparts, depth = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
 TARGET = int(sys.argv[4], 16) if len(sys.argv) > 4 else 0x0814
 ESSM = [f"ESS {s}{k}" for s in "LR" for k in range(1, 9)]
-MOVES = ESSM + ["Bomb", "Roll", "GSwingU"] + ["BombRoll 0"] + [f"BombRoll {s}{k}" for s in "LR" for k in range(1, 5)]
+MOVES = ESSM + ["Bomb", "Roll", "ZTap", "GSwing U", "GSwing UR", "GSwing UL"] + ["BombRoll 0"] + [f"BombRoll {s}{k}" for s in "LR" for k in range(1, 5)]
 def final_ess(a):
     d = ((TARGET - a + 0x8000) & 0xFFFF) - 0x8000
     if d == 0: return ""
