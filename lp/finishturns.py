@@ -2,7 +2,7 @@
 import sys, os, itertools; sys.path.insert(0, ".")
 from lpsteps import *
 P = sys.argv[1].split(" | ")
-CHEAP = ["SnapU", "SnapD", "SnapL", "SnapR"] + [f"Tap {d}" for d in H8] + [f"SpinInPlace x{n}" for n in range(1, 5)]
+CHEAP = ["SnapU", "SnapD", "SnapL", "SnapR"] + [f"Tap {d}" for d in (["U", "L", "D", "R"] if os.environ.get("NODIAG") else H8)] + [f"SpinInPlace x{n}" for n in range(1, 5)]
 if os.environ.get("WITHESS"): CHEAP += [f"ESS {s}x{k}" for s in "LR" for k in range(1, 9)]
 CORE, CORE2 = f"/dev/shm/_core_{os.getpid()}.m64", f"/dev/shm/_core2_{os.getpid()}.m64"
 g = G(ROM); g.load(LP); g.run([(2, 0, 0, 0)])

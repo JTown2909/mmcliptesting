@@ -190,3 +190,13 @@ Tap R|ESS Rx1; E, H, H' (Tap D|ESS Rx2|SidehopL|ScootFwd): none. So no 5-step se
 lp/lp5.py: search for 5-step setups ending in a move (<=3 steps, a turn into clip-ready facing, final move).
 Position K (settled camera): no finish with 1-3 turns.
 lp5 (5-step, ends in a move): stopped after the 4 snap first steps, no clip.
+
+### Diagonal stick inputs banned (Dec 22)
+Precise diagonal inputs (diagonal taps, diagonal timed runs, pins) are no longer allowed. Setups above that use
+them are invalid: the 6-step (Tap DL, run UL), both 1-specific-ESS 9-step setups (Tap UR/UL/DL), the 2-ESS
+setup (Tap DR/UL) and the 22-tap run-free setup (Tap UL). Still valid: the 12-tap run-free setup
+(ESS Lx6 | Backflip | ScootFwd | ESS Lx1 | ScootFwd | Tap U | Tap L | ESS Lx1 | SpinInPlace x4 | ESS Rx4,
+tap target, Up 5) - 10 steps, 4 specific-ESS steps, no timed holds.
+The exhaustive <=4-step search already covered every diagonal-free path (subset of what it ran): its only
+diagonal-free exact positions are ESS Rx2|Tap D|SidehopL|ScootFwd and Tap D|ESS Rx2|SidehopL|ScootFwd, with no
+1-3 turn finish. lp4.py / lp5.py / finishturns.py take NODIAG=1; lp5 (5-step, ends in a move) re-run with it.

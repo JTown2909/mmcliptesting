@@ -8,8 +8,10 @@ usage: lp4.py part nparts [RUNS]"""
 import sys, os, json, glob; sys.path.insert(0, ".")
 from lpsteps import *
 part, nparts = int(sys.argv[1]), int(sys.argv[2]); RUNS = len(sys.argv) > 3
+# NODIAG=1: diagonal stick inputs are banned (taps and timed runs only in the 4 cardinal directions)
+DIRS = ["U", "L", "D", "R"] if os.environ.get("NODIAG") else list(H8)
 TURNS = ["SnapU", "SnapD", "SnapL", "SnapR"] + [f"ESS {s}x{k}" for s in "LR" for k in range(1, 9)] \
-      + [f"SpinInPlace x{n}" for n in range(1, 5)] + [f"Tap {d}" for d in H8]
+      + [f"SpinInPlace x{n}" for n in range(1, 5)] + [f"Tap {d}" for d in DIRS]
 MOVES = ["ScootFwd", "ScootL1", "ScootR1", "SidehopL", "SidehopR", "Backflip", "ZSpinU", "ZSpinL", "ZSpinR"]
 PINS = [f"Pin {d}" for d in H8]
 # Pins dropped: with Z held Link keeps strafing, so a "pin" is really an exact-length hold (Pin L needed exactly 150 frames)
@@ -22,7 +24,7 @@ for fn in glob.glob(SP + "/lpdisp_*.jsonl"):
         if r["ok"]: D[(r["a"] >> 4, r["move"])] = (r["dx"], r["dz"])
 g = G(ROM); g.load(LP); g.run([(2, 0, 0, 0)]); pid = os.getpid(); base0 = f"/dev/shm/_q{pid}_base.m64"; g.save(base0)
 stk = [f"/dev/shm/_q{pid}_{i}.m64" for i in range(8)]
-out = open(SP + f"/lp5{'R' if RUNS else ''}_{part}.txt", "a")
+out = open(SP + f"/lp5{'N' if os.environ.get('NODIAG') else ''}{'R' if RUNS else ''}_{part}.txt", "a")
 seen = {}; nodes = [0]; tried = set()
 def kind(a): return a.split()[0] if not a.startswith("ESS") else "ESS"
 def allowed(prev, a):
@@ -80,7 +82,7 @@ def turn_then_move(path, d):
 def runs(path, d):
     """one timed run (8 dirs, 1..30 frames) then shield"""
     g.save(stk[5])
-    for dn, (sx, sy) in H8.items():
+    for dn in DIRS:
         for n in range(1, 31):
             g.load(stk[5]); step(g, f"Run {dn} {n}"); step(g, "Shield")
             p2 = path + [f"Run {dn} {n}", "Shield"]
