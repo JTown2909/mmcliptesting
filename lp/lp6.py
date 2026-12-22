@@ -128,7 +128,7 @@ def dfs(path, d, prev):
             x, y, z, f = g.pos()
             if pos_dist(x, z) <= 0.02: turns_then_report(path, d, 2, 10); g.load(stk[d])
     if d == 0 and START: pass
-    elif RUNS and d <= 3 and not any(p.startswith("Run") for p in path): runs(path, d); g.load(stk[d])
+    elif RUNS and d <= 2 and not any(p.startswith("Run") for p in path): runs(path, d); g.load(stk[d])   # timed runs only in the first 3 steps
     if d >= 4: return
     for a in STEPS:
         if not allowed(prev, a): continue
