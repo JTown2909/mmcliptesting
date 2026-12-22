@@ -200,3 +200,5 @@ tap target, Up 5) - 10 steps, 4 specific-ESS steps, no timed holds.
 The exhaustive <=4-step search already covered every diagonal-free path (subset of what it ran): its only
 diagonal-free exact positions are ESS Rx2|Tap D|SidehopL|ScootFwd and Tap D|ESS Rx2|SidehopL|ScootFwd, with no
 1-3 turn finish. lp4.py / lp5.py / finishturns.py take NODIAG=1; lp5 (5-step, ends in a move) re-run with it.
+lp5 without diagonals (NODIAG=1 NOPINS=1, all first steps): finished, no 5-step setup ending in a move.
+Combined with the <=4-step result, there is no diagonal-free setup of <=5 steps with these moves.
