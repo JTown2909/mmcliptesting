@@ -11,6 +11,10 @@ ROUTES = {
         ("ESS down x8 (to EADF)", ("ess", -8)), ("Bomb", ("do", "Bomb")),
         ("ESS up x1 (to EF6D)", ("ess", 1)), ("Bomb (camera settles at 4FD4)", ("do", "Bomb")),
         ("Put on Zora Mask (to CFD4)", ("mask", 0)), ("ESS right x8 (to 0814)", ("ess", 8)), ("Done: angle 0814", ("idle", 40))],
+ "fp": [("Snap up (to camera, 2CAB)", ("snap", "U")), ("ESS up x5 (to 4FD3)", ("ess", 5)),
+        ("C-up: first person", ("raw", [(1, B.U_CBUTTON, 0, 0), (20, 0, 0, 0)])),
+        ("C-up: back out (camera 4FD4)", ("raw", [(1, B.U_CBUTTON, 0, 0), (10, 0, 0, 0)])),
+        ("Put on Zora Mask (to CFD4)", ("mask", 0)), ("ESS up x8 (to 0814)", ("ess", 8)), ("Done: angle 0814, no damage", ("idle", 40))],
  "shield": [("Pull a bomb (C-left)", ("raw", [(1, B.BOMBB, 0, 0), (25, 0, 0, 0)])),
             ("Set it down (A), wait 4 frames", ("raw", [(1, B.A, 0, 0), (4, 0, 0, 0)])),
             ("Hold R (shield) through the blast", ("raw", [(90, B.R, 0, 0), (20, 0, 0, 0)])),
@@ -46,7 +50,7 @@ proc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo",
                          "-r", "20", "-i", "-", "-pix_fmt", "yuv420p", "-vcodec", "libx264", "-crf", "20", out], stdin=subprocess.PIPE)
 cur = [-1]; n = [0]; orig = g.frame
 BTN = (("A", B.A, (70, 120, 255)), ("B", B.B, (60, 200, 90)), ("Z", B.Z, (200, 200, 200)),
-       ("C<", B.BOMBB, (240, 200, 40)), ("Cv", B.GFSB, (240, 200, 40)), ("C>", B.R_CBUTTON, (240, 200, 40)), ("R", B.R, (230, 120, 200)))
+       ("C<", B.BOMBB, (240, 200, 40)), ("Cv", B.GFSB, (240, 200, 40)), ("C>", B.R_CBUTTON, (240, 200, 40)), ("C^", B.U_CBUTTON, (240, 200, 40)), ("R", B.R, (230, 120, 200)))
 def frame(b=0, x=0, y=0, k=1):
     for _ in range(k):
         orig(b, x, y)
@@ -75,8 +79,11 @@ def frame(b=0, x=0, y=0, k=1):
             d.rounded_rectangle([bx, H - 30, bx + 34, H - 8], 5, fill=c if b & m else (45, 45, 55), outline=(120, 120, 130))
             d.text((bx + 8, H - 28), nm, fill=(0, 0, 0) if b & m else (150, 150, 160), font=FS)
         proc.stdin.write(cv.tobytes()); n[0] += 1
-g.frame = frame
-B.setup(g); g.write(0x801EF4AC + 3, bytes([0x50])); g.run([(20, 0, 0, 0)])   # Zora Mask on C-right
+if ROUTE == "fp":                       # Tatl's one-time room message used up off camera (the user's run has none)
+    import obsfp; obsfp.root(g); g.frame = frame; g.run([(20, 0, 0, 0)])
+else:
+    g.frame = frame
+    B.setup(g); g.write(0x801EF4AC + 3, bytes([0x50])); g.run([(20, 0, 0, 0)])   # Zora Mask on C-right
 for i, (lab, (kind, v)) in enumerate(STEPS):
     cur[0] = i
     if kind == "ess":
