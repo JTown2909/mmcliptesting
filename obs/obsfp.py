@@ -1,6 +1,6 @@
 """Observatory angle search v5: no damage, camera moved only by first-person view (C-up in, C-up out puts the
 camera behind Link). Rules: no Z except while facing 2CA3, no diagonals, stick only for ESS steps and cardinal
-ESS snaps, finish = Zora Mask (angle := camera + 0x8000) then one snap or none, then ESS steps, all checked by
+ESS snaps, finish = Zora Mask (angle := camera + 0x8000; skipped with NOMASK=1) then one snap or none, then ESS steps, all checked by
 actually doing them (yaw must read 0814).
 Macro: [snap U/L/D/R or none] + ESS k (-8..8) + first person.  Breadth first, one node per (yaw, camera).
 The room's one-time Tatl message is used up at the root (C-up at 2CA3, closed with C-up, angle and camera put back
@@ -34,9 +34,11 @@ def root(g, dx=0, dz=0):
     g.run([(40, 0, 0, 0)]); g.write(LINK + 0xBE, struct.pack(">H", HOME)); g.write(LINK + 0x32, struct.pack(">H", HOME))
     g.run([(3, 0, 0, 0)]); g.target_untarget_snap(); settle(g)
     assert yaw(g) == HOME and not talking(g), (hex(yaw(g)), talking(g))
+NOMASK = bool(int(os.environ.get("NOMASK", 0)))   # NOMASK=1: no transformation mask; finish = snap or none, then ESS
 def try_finish(g, tmp):
-    """Zora Mask then each snap option then the ESS steps; returns the finish text or None"""
-    g.run([(2, R_CBUTTON, 0, 0), (140, 0, 0, 0)]); settle(g); g.save(tmp); zy = yaw(g)
+    """(Zora Mask unless NOMASK) then each snap option then the ESS steps; returns the finish text or None"""
+    if not NOMASK: g.run([(2, R_CBUTTON, 0, 0), (140, 0, 0, 0)]); settle(g)
+    g.save(tmp); zy = yaw(g)
     for s in SNAPS:
         g.load(tmp)
         if s: snap(g, s)
@@ -44,7 +46,7 @@ def try_finish(g, tmp):
         if d % STEP or abs(d) // STEP > 8: continue
         if d and ess_turn(g, d // STEP) is None: continue
         settle(g)
-        if yaw(g) == TARGET: return f"Zora Mask (to {zy:04X}) | " + (f"snap {s} (to {(g.cam() + OFF[s]) & 0xFFFF:04X}) | " if s else "") + f"ESS {d // STEP:+d}"
+        if yaw(g) == TARGET: return ("" if NOMASK else f"Zora Mask (to {zy:04X}) | ") + (f"snap {s} (to {(g.cam() + OFF[s]) & 0xFFFF:04X}) | " if s else "") + f"ESS {d // STEP:+d}"
     return None
 def run_path(g, path):
     for m in path:
@@ -71,7 +73,8 @@ if __name__ == "__main__":
                 key = (yaw(g), g.cam())
                 if key in seen: continue
                 seen.add(key); p2 = path + (m,); c = g.cam()
-                if any(sd(TARGET, (c + OFF[s]) & 0xFFFF) % STEP == 0 and abs(sd(TARGET, (c + OFF[s]) & 0xFFFF)) <= 8 * STEP for s in "DULR"):
+                cands = [(c + OFF[s]) & 0xFFFF for s in "DULR"] + ([yaw(g)] if NOMASK else [])
+                if any(sd(TARGET, t) % STEP == 0 and abs(sd(TARGET, t)) <= 8 * STEP for t in cands):
                     f = try_finish(g, T)
                     if f: hits += 1; print(f"HIT d{d} " + " | ".join(name(x) for x in p2) + f" | {f}   cam {c:04X}", flush=True)
                 nxt.append(p2)

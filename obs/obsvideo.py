@@ -15,6 +15,10 @@ ROUTES = {
         ("C-up: first person", ("raw", [(1, B.U_CBUTTON, 0, 0), (20, 0, 0, 0)])),
         ("C-up: back out (camera 4FD4)", ("raw", [(1, B.U_CBUTTON, 0, 0), (10, 0, 0, 0)])),
         ("Put on Zora Mask (to CFD4)", ("mask", 0)), ("ESS up x8 (to 0814)", ("ess", 8)), ("Done: angle 0814, no damage", ("idle", 40))],
+ "fpnomask": [("Snap up (to camera, 2CAB)", ("snap", "U")), ("ESS up x5 (to 4FD3)", ("ess", 5)),
+        ("C-up: first person", ("raw", [(1, B.U_CBUTTON, 0, 0), (20, 0, 0, 0)])),
+        ("C-up: back out (camera 4FD4)", ("raw", [(1, B.U_CBUTTON, 0, 0), (10, 0, 0, 0)])),
+        ("Snap down (to CFD4)", ("snap", "D")), ("ESS up x8 (to 0814)", ("ess", 8)), ("Done: angle 0814, no mask/damage", ("idle", 40))],
  "shield": [("Pull a bomb (C-left)", ("raw", [(1, B.BOMBB, 0, 0), (25, 0, 0, 0)])),
             ("Set it down (A), wait 4 frames", ("raw", [(1, B.A, 0, 0), (4, 0, 0, 0)])),
             ("Hold R (shield) through the blast", ("raw", [(90, B.R, 0, 0), (20, 0, 0, 0)])),
@@ -79,8 +83,10 @@ def frame(b=0, x=0, y=0, k=1):
             d.rounded_rectangle([bx, H - 30, bx + 34, H - 8], 5, fill=c if b & m else (45, 45, 55), outline=(120, 120, 130))
             d.text((bx + 8, H - 28), nm, fill=(0, 0, 0) if b & m else (150, 150, 160), font=FS)
         proc.stdin.write(cv.tobytes()); n[0] += 1
-if ROUTE == "fp":                       # Tatl's one-time room message used up off camera (the user's run has none)
-    import obsfp; obsfp.root(g); g.frame = frame; g.run([(20, 0, 0, 0)])
+if ROUTE.startswith("fp"):              # Tatl's one-time room message used up off camera (the user's run has none)
+    import obsfp; obsfp.root(g)
+    if ROUTE == "fpnomask": g.write(0x801EF4AC + 3, bytes([0x56]))   # the save's own C-right item back: no Zora Mask
+    g.frame = frame; g.run([(20, 0, 0, 0)])
 else:
     g.frame = frame
     B.setup(g); g.write(0x801EF4AC + 3, bytes([0x50])); g.run([(20, 0, 0, 0)])   # Zora Mask on C-right
