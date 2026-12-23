@@ -20,6 +20,17 @@ PINS = [f"Pin {d}" for d in H8]
 # Pins dropped: with Z held Link keeps strafing, so a "pin" is really an exact-length hold (Pin L needed exactly 150 frames)
 STEPS = TURNS + MOVES + ([] if os.environ.get("NOPINS") else PINS)
 START = int(os.environ.get("START", 0))   # resume: skip first steps with a lower index (and the root node)
+# RESUME=<previous .out file>: skip depth-1/2 prefixes it reports done (finer-grained than START)
+DONE1, DONE2 = set(), set()
+if os.environ.get("RESUME"):
+    import ast
+    for l in open(os.environ["RESUME"]):
+        t = l.strip()
+        if t.startswith("done ["):
+            p = tuple(ast.literal_eval(t[5:t.index("]") + 1]))
+            (DONE1 if len(p) == 1 else DONE2).add(p)
+PARTIAL1 = {p[:1] for p in DONE2} - DONE1
+SKIPROOT = bool(DONE1 or DONE2)   # root node already done
 D = {}
 for fn in glob.glob(SP + "/lpdisp_*.jsonl"):
     for l in open(fn):
@@ -118,7 +129,9 @@ def runs(path, d):
     g.load(stk[5])
 def dfs(path, d, prev):
     g.save(stk[d]); nodes[0] += 1
-    if d == 0 and START: pass
+    if (d == 1 and tuple(path) in DONE1) or (d == 2 and tuple(path) in DONE2): return
+    resumed = d == 1 and tuple(path) in PARTIAL1   # node work for this first step was done before the restart
+    if (d == 0 and (START or SKIPROOT)) or resumed: pass
     else:
         report(path, d)
         last_move(path, d)
@@ -127,7 +140,7 @@ def dfs(path, d, prev):
             move_then_turn(path, d); g.load(stk[d])
             x, y, z, f = g.pos()
             if pos_dist(x, z) <= 0.02: turns_then_report(path, d, 2, 10); g.load(stk[d])
-    if d == 0 and START: pass
+    if (d == 0 and (START or SKIPROOT)) or resumed: pass
     elif RUNS and d <= 2 and not any(p.startswith("Run") for p in path): runs(path, d); g.load(stk[d])   # timed runs only in the first 3 steps
     if d >= 4: return
     for a in STEPS:
