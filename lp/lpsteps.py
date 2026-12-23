@@ -15,7 +15,32 @@ def step(g, a):
         _, d, n = a.split(); sx, sy = H8[d]; g.run([(int(n), 0, sx, sy)])
     elif a == "Shield": g.run([(10, R, 0, 0), (4, 0, 0, 0)])
     elif a == "Stop": g.run([(25, 0, 0, 0)])
+    elif a == "FP": return fp(g)
     else: do(g, a)
+FPFLAG = 0x00100000   # Link stateFlags1: first-person view
+def fp(g):
+    """C-up into first person, C-up back out: the camera ends up right behind Link (from the observatory work).
+    Waits on the state flag instead of fixed timings (a C-up right after a turn can be ignored for a few frames)."""
+    for _ in range(3):
+        g.run([(1, U_CBUTTON, 0, 0)])
+        for _ in range(30):
+            g.run([(1, 0, 0, 0)])
+            if g.u32(LINK + 0xA6C) & FPFLAG: break
+        if g.u32(LINK + 0xA6C) & FPFLAG: break
+    else: return False
+    g.run([(10, 0, 0, 0)])
+    for _ in range(3):
+        g.run([(1, U_CBUTTON, 0, 0)])
+        for _ in range(30):
+            g.run([(1, 0, 0, 0)])
+            if not g.u32(LINK + 0xA6C) & FPFLAG: break
+        if not g.u32(LINK + 0xA6C) & FPFLAG: break
+    else: return False
+    last, same = g.cam(), 0                    # let the camera settle behind Link
+    for _ in range(120):
+        g.run([(1, 0, 0, 0)]); c = g.cam(); same = same + 1 if c == last else 0; last = c
+        if same >= 10: break
+    return True
 W = {}
 for fn in glob.glob(SP + "/lpwindows_*.jsonl"):
     for l in open(fn):
