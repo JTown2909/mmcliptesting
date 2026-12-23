@@ -12,6 +12,11 @@ part, nparts, depth = (int(v) for v in sys.argv[1:4])
 SWINGD = os.environ.get("SWINGD", "NLRD")
 BOMBS = int(os.environ.get("BOMBS", 0))   # BOMBS=n: also "pull a bomb, set it down, shield it" (no damage, Link is pushed back), at most n
 def nb(p): return sum(1 for m in p if m.startswith("BombShield"))
+def talking(g): return bool(g.u32(LINK + 0xA6C) & 0x20000000)   # stateFlags1 TALKING (e.g. A next to the Scarecrow)
+def gswing(g, d):
+    """C-down (takes the GFS out if it was put away by a bomb, otherwise an extra plain swing), then the swing.
+    No A press: A next to the Scarecrow starts his dialogue, which turns the camera."""
+    g.run([(1, GFSB, 0, 0), (40, 0, 0, 0)]); do(g, f"Swing {d}")
 def macros(g):
     out = ["Swing U"] + [f"Swing {d} {a:+d}" for d in SWINGD for a in range(-8, 9)]
     if BOMBS: out += [f"BombShield {a:+d}" for a in range(-8, 9)]
@@ -21,16 +26,16 @@ def apply(g, m):
     if m.startswith("BombShield"):
         if ess_turn(g, int(m.split()[1])) is None: return False
         g.run([(1, BOMBB, 0, 0), (25, 0, 0, 0), (1, A, 0, 0), (4, 0, 0, 0), (90, R, 0, 0), (20, 0, 0, 0)])
-    elif m == "Swing U": do(g, "GSwing U")
+    elif m == "Swing U": gswing(g, "U")
     elif m.startswith("Swing"):
         _, d, a = m.split()
         if ess_turn(g, int(a)) is None: return False
-        do(g, f"GSwing {d}")
+        gswing(g, d)
     else:
         h = to_home_steps(g)
         if h is None or ess_turn(g, h) is None or yaw(g) != HOME: return False
         do(g, "Roll")
-    return settle(g) and health(g) >= HP0
+    return settle(g) and health(g) >= HP0 and not talking(g)
 def dfs(path, d):
     x, y, z, a = g.pos(); key = (a, g.cam(), round(x, 1), round(z, 1))
     f = finish(g)

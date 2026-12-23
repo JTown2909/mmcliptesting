@@ -18,6 +18,13 @@ ROUTES = {
             ("Pull a bomb, set it down", ("raw", [(1, B.BOMBB, 0, 0), (25, 0, 0, 0), (1, B.A, 0, 0), (4, 0, 0, 0)])),
             ("Hold R through the blast", ("raw", [(90, B.R, 0, 0), (20, 0, 0, 0)])),
             ("Done: no damage taken", ("idle", 40))],
+ "hit1": [("ESS down x6 (to 0273)", ("ess", -6)),
+          ("Shielded bomb", ("raw", [(1, B.BOMBB, 0, 0), (25, 0, 0, 0), (1, B.A, 0, 0), (4, 0, 0, 0), (90, B.R, 0, 0), (20, 0, 0, 0)])),
+          ("ESS down x4 (to E653)", ("ess", -4)),
+          ("Shielded bomb", ("raw", [(1, B.BOMBB, 0, 0), (25, 0, 0, 0), (1, B.A, 0, 0), (4, 0, 0, 0), (90, B.R, 0, 0), (20, 0, 0, 0)])),
+          ("Press A", ("raw", [(1, B.A, 0, 0), (30, 0, 0, 0)])),
+          ("GFS out, swing holding up", ("raw", [(1, B.GFSB, 0, 0), (40, 0, 0, 0), (1, B.GFSB, 0, 80), (6, 0, 0, 80), (40, 0, 0, 0)])),
+          ("Put on Zora Mask", ("mask", 0)), ("ESS down x5 (to 0814)", ("ess", -5)), ("Done: angle 0814", ("idle", 40))],
  "3bomb": [("ESS down x4 (to 1083)", ("ess", -4)), ("Bomb: pull, set down, get hit", ("do", "Bomb")),
            ("ESS up x3 (to 231D)", ("ess", 3)), ("Bomb", ("do", "Bomb")),
            ("ESS down x3 (to 0B88)", ("ess", -3)), ("Bomb", ("do", "Bomb")),
@@ -72,7 +79,8 @@ g.frame = frame
 B.setup(g); g.write(0x801EF4AC + 3, bytes([0x50])); g.run([(20, 0, 0, 0)])   # Zora Mask on C-right
 for i, (lab, (kind, v)) in enumerate(STEPS):
     cur[0] = i
-    if kind == "ess": assert B.ess_turn(g, v) is not None, lab
+    if kind == "ess":
+        if B.ess_turn(g, v) is None: print("ESS failed:", lab, "%04X cam %04X" % (B.yaw(g), g.cam()))
     elif kind == "do": B.do(g, v)
     elif kind == "raw": g.run(v)
     elif kind == "mask": g.run([(2, B.R_CBUTTON, 0, 0), (140, 0, 0, 0)])
