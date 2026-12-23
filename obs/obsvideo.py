@@ -11,6 +11,13 @@ ROUTES = {
         ("ESS down x8 (to EADF)", ("ess", -8)), ("Bomb", ("do", "Bomb")),
         ("ESS up x1 (to EF6D)", ("ess", 1)), ("Bomb (camera settles at 4FD4)", ("do", "Bomb")),
         ("Put on Zora Mask (to CFD4)", ("mask", 0)), ("ESS right x8 (to 0814)", ("ess", 8)), ("Done: angle 0814", ("idle", 40))],
+ "shield": [("Pull a bomb (C-left)", ("raw", [(1, B.BOMBB, 0, 0), (25, 0, 0, 0)])),
+            ("Set it down (A), wait 4 frames", ("raw", [(1, B.A, 0, 0), (4, 0, 0, 0)])),
+            ("Hold R (shield) through the blast", ("raw", [(90, B.R, 0, 0), (20, 0, 0, 0)])),
+            ("ESS up x4 (to 48C3)", ("ess", 4)),
+            ("Pull a bomb, set it down", ("raw", [(1, B.BOMBB, 0, 0), (25, 0, 0, 0), (1, B.A, 0, 0), (4, 0, 0, 0)])),
+            ("Hold R through the blast", ("raw", [(90, B.R, 0, 0), (20, 0, 0, 0)])),
+            ("Done: no damage taken", ("idle", 40))],
  "3bomb": [("ESS down x4 (to 1083)", ("ess", -4)), ("Bomb: pull, set down, get hit", ("do", "Bomb")),
            ("ESS up x3 (to 231D)", ("ess", 3)), ("Bomb", ("do", "Bomb")),
            ("ESS down x3 (to 0B88)", ("ess", -3)), ("Bomb", ("do", "Bomb")),
@@ -32,7 +39,7 @@ proc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo",
                          "-r", "20", "-i", "-", "-pix_fmt", "yuv420p", "-vcodec", "libx264", "-crf", "20", out], stdin=subprocess.PIPE)
 cur = [-1]; n = [0]; orig = g.frame
 BTN = (("A", B.A, (70, 120, 255)), ("B", B.B, (60, 200, 90)), ("Z", B.Z, (200, 200, 200)),
-       ("C<", B.BOMBB, (240, 200, 40)), ("Cv", B.GFSB, (240, 200, 40)), ("C>", B.R_CBUTTON, (240, 200, 40)))
+       ("C<", B.BOMBB, (240, 200, 40)), ("Cv", B.GFSB, (240, 200, 40)), ("C>", B.R_CBUTTON, (240, 200, 40)), ("R", B.R, (230, 120, 200)))
 def frame(b=0, x=0, y=0, k=1):
     for _ in range(k):
         orig(b, x, y)
@@ -67,9 +74,10 @@ for i, (lab, (kind, v)) in enumerate(STEPS):
     cur[0] = i
     if kind == "ess": assert B.ess_turn(g, v) is not None, lab
     elif kind == "do": B.do(g, v)
+    elif kind == "raw": g.run(v)
     elif kind == "mask": g.run([(2, B.R_CBUTTON, 0, 0), (140, 0, 0, 0)])
     elif kind == "snap": g.run([(30, 0, *B.ESSD[v]), (4, 0, 0, 0)])
     else: g.run([(v, 0, 0, 0)])
     B.settle(g)
 proc.stdin.close(); proc.wait()
-print(out, n[0], "frames, final angle %04X" % B.yaw(g), "OK" if B.yaw(g) == 0x0814 else "MISS")
+print(out, n[0], "frames, final angle %04X" % B.yaw(g), "OK" if B.yaw(g) == 0x0814 else "MISS", "health %02X" % B.health(g))
