@@ -9,16 +9,23 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from obsbfs3 import *
 import obsbfs3
 part, nparts, depth = (int(v) for v in sys.argv[1:4])
+SWINGD = os.environ.get("SWINGD", "NLRD")
+BOMBS = int(os.environ.get("BOMBS", 0))   # BOMBS=n: also "pull a bomb, set it down, shield it" (no damage, Link is pushed back), at most n
+def nb(p): return sum(1 for m in p if m.startswith("BombShield"))
 def macros(g):
-    out = ["Swing U"] + [f"Swing {d} {a:+d}" for d in "NLRD" for a in range(-8, 9)]
+    out = ["Swing U"] + [f"Swing {d} {a:+d}" for d in SWINGD for a in range(-8, 9)]
+    if BOMBS: out += [f"BombShield {a:+d}" for a in range(-8, 9)]
     if to_home_steps(g) is not None: out.append("Roll@home")
     return out
 def apply(g, m):
-    if m == "Swing U": do(g, m)
+    if m.startswith("BombShield"):
+        if ess_turn(g, int(m.split()[1])) is None: return False
+        g.run([(1, BOMBB, 0, 0), (25, 0, 0, 0), (1, A, 0, 0), (4, 0, 0, 0), (90, R, 0, 0), (20, 0, 0, 0)])
+    elif m == "Swing U": do(g, "GSwing U")
     elif m.startswith("Swing"):
         _, d, a = m.split()
         if ess_turn(g, int(a)) is None: return False
-        do(g, f"Swing {d}")
+        do(g, f"GSwing {d}")
     else:
         h = to_home_steps(g)
         if h is None or ess_turn(g, h) is None or yaw(g) != HOME: return False
@@ -34,6 +41,7 @@ def dfs(path, d):
     seen[key] = d; g.save(stk[d])
     for i, m in enumerate(macros(g)):
         if d == 0 and i % nparts != part: continue
+        if m.startswith("BombShield") and nb(path) >= BOMBS: continue
         g.load(stk[d])
         if apply(g, m): dfs(path + [m], d + 1)
     if d == 1: print("done", path, len(seen), flush=True)
@@ -44,6 +52,6 @@ def main():
     nr = int(os.environ.get("ROOTROLLS", 0))   # start with this many dry rolls from 2CA3 (5 reaches the wall)
     for _ in range(nr): do(g, "Roll"); settle(g)
     pid = os.getpid(); stk = [f"/dev/shm/_o4{pid}_{i}.m64" for i in range(depth + 1)]
-    seen = {}; out = open(SP + f"/obsbfs4_r{nr}_{part}.txt", "a")
+    seen = {}; out = open(SP + f"/obsbfs4_r{nr}_b{BOMBS}_{part}.txt", "a")
     dfs(["Draw GFS"] + ([f"Roll x{nr}"] if nr else []), 0); print("finished", len(seen), flush=True)
 if __name__ == "__main__": main()
