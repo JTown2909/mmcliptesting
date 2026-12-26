@@ -1,0 +1,15 @@
+part 0: 13 spots
+spot -1439.6169,362.8413 f 2196 cam 22F6 needs ['0420'] via Tap L | Backflip | ESS Lx7 | SidehopL | ScootR1
+  states 3107
+spot -1438.9246,362.8273 f 23E3 cam 248F needs ['03C0'] via ESS Rx6 | Tap R | ESS Rx5 | ZSpinL | ScootR1
+  states 3107
+spot -1438.1624,371.7068 f A7F3 cam A7FB needs ['03E0', '0400'] via ScootL1 | ESS Rx8 | ZSpinU | ESS Lx8 | Backflip
+  states 2854
+spot -1437.4193,380.5782 f A249 cam A2AA needs ['0440'] via ScootL1 | ESS Rx2 | ZSpinL | SidehopR | Backflip
+FACING ScootL1 | ESS Rx2 | ZSpinL | SidehopR | Backflip | SnapD | ESS Rx4 | SpinInPlace x1  (f 044A) -> hold Z Up 4: no
+FACING ScootL1 | ESS Rx2 | ZSpinL | SidehopR | Backflip | SnapD | SpinInPlace x1 | ESS Rx4  (f 044A) -> hold Z Up 4: no
+FACING ScootL1 | ESS Rx2 | ZSpinL | SidehopR | Backflip | ESS Lx7 | SpinInPlace x4 | ESS Lx8  (f 0441) -> hold Z Up 4: no
+FACING ScootL1 | ESS Rx2 | ZSpinL | SidehopR | Backflip | ESS Lx8 | SpinInPlace x4 | ESS Lx7  (f 0441) -> hold Z Up 4: no
+FACING ScootL1 | ESS Rx2 | ZSpinL | SidehopR | Backflip | SpinInPlace x1 | SnapD | ESS Rx4  (f 0449) -> hold Z Up 4: no
+  states 3024
+spot -1437.2686,362.8028 f 2915 cam 291A needs ['02D0'] via Tap D | ESS Lx8 | ZSpinU | ESS Rx8 | ScootR1

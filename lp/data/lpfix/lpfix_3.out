@@ -1,0 +1,12 @@
+part 3: 12 spots
+spot -1439.1554,362.9439 f 224A cam 23A0 needs ['03E0'] via SidehopR | ESS Rx2 | SidehopR | SnapD | ScootR1
+FACING SidehopR | ESS Rx2 | SidehopR | SnapD | ScootR1 | SpinInPlace x2 | SnapU | ESS Rx4  (f 03E4) -> hold Z Up 6: no
+  states 3093
+spot -1438.4491,362.7474 f 25E4 cam 267A needs ['0380'] via SpinInPlace x1 | ESS Lx8 | Backflip | SnapL | ScootR1
+  states 3147
+spot -1437.4763,362.6870 f 2946 cam 294A needs ['02F0'] via SnapD | FP | ESS Lx8 | ZSpinU | ESS Rx8 | ScootR1
+FACING SnapD | FP | ESS Lx8 | ZSpinU | ESS Rx8 | ScootR1 | SpinInPlace x2 | SnapU | ESS Rx5  (f 02FB) -> hold Z Up 6: no
+  states 3025
+spot -1437.3623,362.9916 f 1CBE cam 1DBB needs ['02E0'] via SnapD | ESS Rx2 | SidehopL | SpinInPlace x3 | ScootFwd
+  states 3037
+spot -1437.1960,380.6726 f A249 cam A2AA needs ['0400', '0420'] via ESS Lx1 | SidehopR | ESS Rx3 | ScootR1 | Backflip

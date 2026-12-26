@@ -1,0 +1,8 @@
+part 1: 13 spots
+spot -1439.6163,362.8415 f 2196 cam 22F6 needs ['0420'] via ScootL1 | SnapL | ESS Lx7 | ZSpinL | ScootR1
+  states 3099
+spot -1438.9034,362.9311 f 232B cam 2477 needs ['03C0'] via ESS Rx6 | Tap D | ESS Lx4 | SidehopL | ScootR1
+  states 3209
+spot -1438.1316,371.5894 f 0441 cam 04FD needs ['0400'] via ESS Lx8 | SpinInPlace x4 | Backflip | ScootFwd | ESS Lx5 | ScootFwd
+  states 3024
+spot -1437.4088,362.7343 f 2925 cam 292A needs ['02E0'] via SnapD | ESS Lx8 | ZSpinU | ESS Rx8 | ScootR1

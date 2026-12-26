@@ -1,0 +1,10 @@
+part 2: 13 spots
+spot -1439.3867,362.9120 f 95A1 cam 95E8 needs ['0400'] via ESS Rx3 | ZSpinL | SpinInPlace x3 | Backflip | SidehopR
+FACING ESS Rx3 | ZSpinL | SpinInPlace x3 | Backflip | SidehopR | SpinInPlace x2 | SnapD | ESS Rx2  (f 040E) -> hold Z Up 6: no
+  states 3094
+spot -1438.5490,371.5933 f 0441 cam 04FC needs ['0410'] via ESS Lx7 | Backflip | SpinInPlace x4 | ScootL1 | ESS Lx6 | ScootFwd
+  states 3014
+spot -1438.0491,371.6255 f 0435 cam 04ED needs ['03F0'] via ESS Lx7 | Tap U | Backflip | ScootFwd | ESS Lx5 | ScootFwd
+  states 3006
+spot -1437.3885,362.9897 f 1CAA cam 1DAB needs ['02E0'] via ESS Rx2 | SidehopR | SnapD | SpinInPlace x3 | ScootFwd
+CLIP ESS Rx2 | SidehopR | SnapD | SpinInPlace x3 | ScootFwd | SpinInPlace x3 | SnapR | ESS Lx6  (f 02EE) -> hold Z Up 6: CLIP
